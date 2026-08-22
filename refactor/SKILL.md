@@ -31,16 +31,15 @@ Use Grep to find patterns across the whole scope — `any`, `TODO`, `eslint-disa
 
 ## Step 4: Find the problems
 
+> **Scope note**: Size reduction — near-duplicate files, compressing verbose logic, eliminating redundant abstractions — is handled by `/code-efficiency`, which applies performance tradeoff analysis and line-savings estimates to every finding. Don't report those here. Focus on what follows.
+
 These are the patterns that compound. Look for all of them.
 
 ### AI-specific tells
 
 This is what you're most experienced with. These are the tells:
 
-- Wrapper functions that add a layer and call one thing underneath — the AI couldn't decide where the logic lived so it put it everywhere
 - Abstractions built for one use case with a plugin architecture for six hypothetical ones
-- Identical logic copy-pasted into 3+ files with minor variation — the AI regenerated it each time instead of reusing it
-- Defensive null checks on values that cannot be null given the types — the AI added guards for states that can't happen
 - `any` used as a shortcut wherever the AI got confused about types
 - Over-specified error handling: three catch branches for errors that map to the same outcome
 - Comments that explain what the code does (`// loop through items`) instead of why
@@ -53,12 +52,6 @@ This is what you're most experienced with. These are the tells:
 - Files/modules doing more than one thing — read and ask: could this split cleanly into two files?
 - Functions longer than ~40 lines without a strong justification
 - Components over ~150 lines mixing data fetching, display, state, and business logic
-
-### Duplication
-
-- Copy-paste blocks — same logic in 2+ places with minor variation
-- Repeated boilerplate at the start/end of functions (auth check → resource lookup → ownership check appearing across many action files)
-- Repeated UI/template patterns (3+ near-identical blocks) that could become a shared component
 
 ### Dead code
 
@@ -83,9 +76,7 @@ This is what you're most experienced with. These are the tells:
 
 ### Data layer
 
-- Query/repository functions that are near-identical and could be unified with a parameter
 - ORM calls fetching more columns/rows than needed (no `.select()`, no pagination)
-- Repeated setup code (transaction, error handling, auth) across similar data operations
 - Sequential queries that could be one joined query
 
 ### Inconsistent patterns
