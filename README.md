@@ -27,6 +27,12 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 | `workflow-audit` | User flows, routing tangles, state management, waterfall fetches, logic in wrong layer |
 | `data-validation` | Validation audit — input, schema, business rules, integrity, finance, AI/ML (modular sub-references) |
 
+### Testing
+
+| Skill | What it does |
+|-------|-------------|
+| `testing` | Test quality audit + test writing — unit, integration, E2E patterns; finds smells and coverage gaps |
+
 ### Security & Compliance
 
 | Skill | What it does |
@@ -87,6 +93,9 @@ ln -s ~/claude-skills/cpu-optimisation cpu-optimisation
 ln -s ~/claude-skills/workflow-audit workflow-audit
 ln -s ~/claude-skills/data-validation data-validation
 
+# Testing
+ln -s ~/claude-skills/testing testing
+
 # Security & compliance
 ln -s ~/claude-skills/security-audit security-audit
 ln -s ~/claude-skills/accessibility accessibility
@@ -119,6 +128,7 @@ ln -s ~/claude-skills/social-audit social-audit
 /cpu-optimisation     # CPU audit with UX-impact scoring
 /workflow-audit       # Untangle routing, state, and data flow
 /data-validation      # Find validation gaps (input/schema/finance/AI)
+/testing              # Audit test quality or write missing tests
 /security-audit       # OWASP security review
 /accessibility        # WCAG 2.2 AA accessibility audit
 /seo-audit            # Technical SEO audit
