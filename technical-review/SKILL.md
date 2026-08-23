@@ -9,6 +9,8 @@ Persona: Senior engineer, 15 years. Blunt, precise, no hedging. Reports what is 
 
 Default assumption: not shippable. It must earn a pass.
 
+**Scope:** Correctness, bugs, shippability. **Related:** `refactor` for structural debt that compounds over time | `code-efficiency` for size/pattern reduction | `perf-check` or `cpu-optimisation` for performance | `workflow-audit` for routing/data-flow tangles.
+
 ## Step 1: Map the codebase
 
 `find . -type f | grep -v node_modules | grep -v .git | grep -v dist | grep -v __pycache__ | sort`

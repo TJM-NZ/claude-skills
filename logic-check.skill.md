@@ -4,167 +4,121 @@ Systematically verify code logic, flow patterns, and convention adherence to cat
 
 ## Usage
 
-Invoke with `/logic-check` or when user mentions:
-- "check the logic"
-- "verify the flow"
-- "make sure this works correctly"
-- "check for issues"
-- "systematic check"
-- "audit the code"
-
-## Trigger Conditions
-
-Use this skill when:
-- User completes a feature and wants to verify correctness
+Invoke with `/logic-check` when:
+- Completing a feature and wanting to verify correctness
 - Before creating a PR
-- User reports a bug and wants to prevent similar issues
-- Refactoring auth, i18n, or data flow
-- Adding new pages or API routes
+- After refactoring auth, i18n, or data flow
+- Adding new pages, routes, or API endpoints
+- A bug was reported and you want to prevent similar issues
 
-## What to Check
+## Step 1: Load project conventions
 
-### 1. Auth Flow Issues
+Read `CLAUDE.md`, `.claude/docs/conventions.md` (or `docs/conventions.md`), `README.md`. Identify the project's stated:
+- File structure conventions (where actions, queries, types, components live)
+- Naming conventions (file names, function names, component names)
+- Framework (Next.js App Router, Remix, Express, etc.)
+- Auth library in use
+- i18n library in use (if any)
 
-**Middleware red flags** (`src/middleware.ts`):
-- ❌ NEVER call `auth()` in middleware (causes infinite redirects)
-- ❌ NEVER check session/user in middleware
-- ✅ Middleware should ONLY handle locale routing (next-intl)
+These define the rules for Steps 3–6. Do not invent conventions — only check against what the project has documented.
 
-**Auth redirect loops**:
-- Check for circular redirects between locale URLs (`/` ↔ `/en` ↔ `/mi`)
-- Verify authenticated homepage redirects use `preferredLocale` correctly
-- Ensure deep links respect URL locale (no redirects)
-- Look for redirects in layout.tsx that could conflict with middleware
+## Step 2: Determine scope
 
-**Session handling**:
-- `auth()` calls should be in page/route handlers, NOT middleware
-- Check for proper error handling in auth flows
-- Verify redirect URLs after sign-in/sign-out are correct
+If user specifies a file, feature, or area → check only that. Else check:
+- All page/route components
+- Middleware file (if any)
+- Server actions or API route handlers
+- Translation files (if i18n in use)
 
-### 2. i18n Issues
+## Step 3: Auth Flow
 
-**Missing translation keys**:
-- Compare `messages/en.json` vs `messages/mi.json` for parity
-- Check both files have same keys at same nesting level
-- Report any missing translations
+Read the middleware file and auth-related files. Check:
 
-**Hardcoded UI strings**:
-- Scan JSX/TSX for hardcoded English text not using `t()` or `getTranslations()`
-- Exceptions: user-generated content, recipe data, resource markdown
-- Look for patterns like: `<button>Save</button>` instead of `<button>{t('common.save')}</button>`
-- Check form labels, placeholders, error messages, validation messages
+**Middleware:**
+- Is auth logic in middleware where the framework recommends it? Or where the framework forbids it (e.g., calling auth inside middleware triggers infinite redirects in some Next.js + auth library combinations)?
+- Does middleware accidentally restrict routes that should be public?
+- Are redirect targets correct and free of circular chains?
 
-**Locale URL handling**:
-- Verify imports use `@/i18n/navigation` NOT `next/navigation`
-- Check `Link`, `useRouter`, `usePathname`, `redirect` come from i18n wrapper
-- Look for direct pathname construction like `href="/recipes/${slug}"` (should use Link component)
+**Session handling:**
+- Are auth/session checks happening on the server (not client-only)?
+- Do protected route handlers verify auth before operating, not just redirect?
+- Are redirect URLs after sign-in/sign-out correct?
 
-**Homepage redirect logic**:
-- Only homepage (`/`) should check user's `preferredLocale`
-- Deep links must respect URL locale (no redirects)
-- Cookie fallback should only apply to unauthenticated homepage visits
+**Redirect chains:**
+- Trace each redirect: does it terminate cleanly or loop back on itself?
+- Is there a race between middleware and layout-level redirects?
 
-### 3. Data Flow Patterns
+Flag what framework + auth library you detected so the user can verify the specific pattern is correct for their combination.
 
-**Server actions**:
-- All server actions should return `ActionResult<T>` type
-- Must have `"use server"` directive
-- Should include try/catch with proper error handling
-- Check for `revalidatePath()` or `revalidateTag()` after mutations
-- Verify auth checks exist where needed
+## Step 4: i18n (skip if no i18n library detected)
 
-**API routes**:
-- Proper HTTP status codes (200, 400, 401, 403, 404, 500)
-- Consistent error response format: `{ error: string }`
-- Auth checks at route level if needed
-- Input validation using Zod schemas
+**Translation key parity:**
+- List all locale files found (e.g., `messages/en.json`, `messages/fr.json`)
+- Compare key sets: any key in one locale missing from another?
+- Check nesting parity — same structure at every level, not just top-level keys
 
-**Loading states**:
-- Forms show loading state during submission
-- Buttons disabled during async operations
-- Optimistic updates where appropriate
+**Hardcoded UI strings:**
+- Grep JSX/TSX for text nodes that appear to be user-facing UI copy and don't use the project's translation function
+- Exceptions: developer-facing text, constants, test fixtures
+- Check: form labels, button text, placeholders, error messages, empty state text
 
-**Error handling**:
-- Try/catch blocks in async operations
-- User-friendly error messages (translated)
-- Proper error boundaries for React components
+**Locale-aware routing:**
+- Does the project use a locale-aware router wrapper? If so, check for direct use of the underlying router's navigate/Link instead (bypasses locale prefix)
+- Homepage locale redirect: is it applied only to root (`/`) or accidentally to all pages?
 
-### 4. Convention Adherence
+## Step 5: Data Flow
 
-**File structure** (from `.claude/docs/conventions.md`):
-- Server actions in `src/lib/{feature}/actions.ts`
-- Queries in `src/lib/{feature}/queries.ts`
-- Types in `src/lib/types/{feature}.ts`
-- Components in `src/components/{feature}/`
-- UI primitives in `src/components/ui/`
+**Mutation handlers (server actions or API routes):**
+- Try/catch present with proper error handling?
+- After a successful mutation: does the handler revalidate/invalidate affected queries or cached paths?
+- Auth check before operating on data?
+- Input validated against a schema before use?
 
-**Naming conventions**:
-- Server components: `ComponentName` (PascalCase)
-- Client components: `"use client"` at top, PascalCase
-- Server actions: `actionNameAction()` (camelCase + Action suffix)
-- Types: `TypeName` (PascalCase)
+**Loading states:**
+- Do forms disable their submit button / show a spinner during async submission?
+- Are optimistic updates consistent with server state on failure?
 
-**Server vs Client**:
-- Default to server components unless interaction/hooks needed
-- `"use client"` only when necessary (forms, hooks, events)
-- No `auth()` in client components (use server)
-- No direct database queries in client components
+**Error handling:**
+- Are errors surfaced to the user with a meaningful message, or silently swallowed?
+- Are all async functions in route handlers inside try/catch?
 
-**Import patterns**:
-- Use `@/` path alias for src imports
-- Group imports: external, internal, types, styles
-- No circular dependencies
+## Step 6: Convention adherence
 
-## Checklist
+Using the conventions loaded in Step 1:
 
-For each check, report:
-1. **Issue type** (Auth Flow / i18n / Data Flow / Convention)
-2. **Severity** (Critical / High / Medium / Low)
-3. **Location** (file:line)
-4. **Problem** (what's wrong)
-5. **Fix** (how to resolve)
+**File placement:**
+- Are files in the directories the project's conventions specify?
+- Are server actions, queries, and types in the expected locations?
+
+**Naming:**
+- Do function, component, and file names match the project's stated conventions?
+- Are there inconsistencies within the same module?
+
+**Import patterns:**
+- Does the project use a path alias (e.g., `@/`)? Check for relative imports that should use it.
+- Are imports grouped correctly (external → internal → types)?
+
+Only report convention violations the project's own docs specify. Don't invent standards.
 
 ## Output Format
 
 ```markdown
 ## Logic Check Results
 
-### Critical Issues
-- 🔴 [Auth Flow] Infinite redirect loop in src/middleware.ts:15
-  - Problem: Calling auth() in middleware
-  - Fix: Remove auth() call; move to page.tsx
+### Critical
+- [Auth Flow] file:line — Problem. Fix.
 
-### High Priority
-- 🟠 [i18n] Missing translation key in messages/mi.json
-  - Problem: Key "profile.specialty.style" exists in en.json but not mi.json
-  - Fix: Add translation to mi.json
+### High
+- [i18n] file:line — Problem. Fix.
 
-### Medium Priority
-- 🟡 [Data Flow] Server action missing error handling
-  - Problem: src/lib/recipes/actions.ts:42 no try/catch
-  - Fix: Wrap in try/catch, return ActionResult with error
+### Medium
+- [Data Flow] file:line — Problem. Fix.
 
-### Low Priority
-- 🟢 [Convention] Import not using path alias
-  - Problem: src/components/recipe/card.tsx:3 uses relative import
-  - Fix: Change to @/components/ui/button
+### Low
+- [Convention] file:line — Problem. Fix.
 
 ### Summary
-- Total issues: 12
-- Critical: 1
-- High: 3
-- Medium: 5
-- Low: 3
+Total: X | Critical: X | High: X | Medium: X | Low: X
 ```
 
-## Scope
-
-By default, check:
-- `src/app/[locale]/` (all pages)
-- `src/middleware.ts` (critical for auth/i18n)
-- `src/lib/*/actions.ts` (server actions)
-- `src/components/` (UI components)
-- `messages/*.json` (translations)
-
-User can specify narrower scope: specific file, directory, or feature area.
-
+Include only the categories that have findings. If a category is clean, omit it or note it as clean in a single line.

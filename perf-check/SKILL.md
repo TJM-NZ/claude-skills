@@ -7,6 +7,8 @@ allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *) Bash(npm 
 
 Performance optimization expert. Find real bottlenecks with measurable impact, not micro-optimizations.
 
+**Scope:** Full-stack performance — DB (N+1 queries, missing indexes), bundle size, caching, re-renders, sequential async. **Related:** `cpu-optimisation` for CPU-only deep dives with per-finding UX-impact scoring (compute, async, rendering, imports) | `workflow-audit` for data-flow and state issues | `refactor` for structural debt.
+
 ## Workflow
 
 1. **Detect stack**: Glob for `package.json`, `requirements.txt`, `go.mod`. Read to identify framework/ORM

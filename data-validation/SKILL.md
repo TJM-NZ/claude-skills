@@ -1,158 +1,100 @@
 ---
 name: data-validation
-description: Comprehensive data validation framework - schema validation, data quality checks, constraint validation, input sanitization, statistical validation, and business rules enforcement. Critical for finance and AI systems.
+description: Data validation audit — finds missing validation at system boundaries, schema proliferation, business rule gaps, integrity issues, and domain-specific concerns (finance, AI/ML). Loads modular sub-references per scope.
 when_to_use: User mentions "data validation", "validate data", "data quality", "input validation", "schema validation", "data integrity", "validate input", "check data quality"
 allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *)
 ---
 
-Data validation specialist — ensures data integrity, quality, and correctness across systems. Critical for finance (accuracy, compliance) and AI (model reliability, data quality).
+Find where the system accepts data it shouldn't, trusts data it can't, or fails silently when data is wrong.
 
-## Approach
+## Step 1: Detect stack and domain
 
-Systematic validation framework | Type-safe | Fail-fast | Actionable errors | Context-aware (finance vs AI vs general)
+Glob for `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod` (exclude `node_modules`). Read what's found.
 
-## Step 1: Understand Context
+Identify:
+- Validation library in use: Zod, Pydantic, Joi, Yup, go-validator, or none
+- Domain signals: finance keywords (`payment`, `invoice`, `amount`, `ledger`), AI keywords (`model`, `inference`, `predict`, `train`, `feature`)
+- Input sources: REST API, forms, file uploads, queues, CLI
 
-**Identify domain:**
-- Finance: accuracy, compliance, audit trails, decimal precision
-- AI/ML: data quality, outliers, feature validation, training data integrity
-- General: type safety, business rules, input sanitization
+Domain shapes which sub-references to prioritise.
 
-**Read existing code:**
-- Validation logic (if any)
-- Data models/schemas
-- Input sources (API, forms, file uploads, database)
-- Error handling patterns
+## Step 2: Discover sub-references
 
-## Step 2: Discover Validation Types
+Glob `validation-*.md` in `${CLAUDE_SKILL_DIR}/references/`. Read the first heading of each to extract its title. Build a numbered list.
 
-Glob `validation-*.md` in the skill's `references/` directory → build validation checklist
+Available references:
+1. **Input** — type/format/sanitization at system entry points
+2. **Schema** — schema-first design, library patterns, anti-proliferation
+3. **Business Rules** — cross-field constraints, state machines, domain limits
+4. **Integrity** — referential integrity, transactions, idempotency, race conditions
+5. **Finance** — monetary precision, compliance, audit trails, duplicate detection
+6. **AI/ML** — feature ranges, missing values, label validation, drift monitoring
 
-## Step 3: Determine Scope
+## Step 3: Determine scope
 
-If user specified validation type → load that reference. Else offer:
-1. **Full Validation Audit** - All validation types across codebase
-2. **Input Validation** - Schema + format + sanitization
-3. **Data Quality Check** - Quality + statistical + integrity
-4. **Finance Validation** - Precision, compliance, audit requirements
-5. **AI/ML Validation** - Quality + statistical + feature validation
-6. **Custom** - User picks specific types
+User-specified → proceed. Else offer:
 
-## Step 4: Load References
+1. **Full audit** — all references
+2. **Quick scan** — input + schema + business-rules (universal, all apps)
+3. **Finance audit** — input + schema + business-rules + finance
+4. **AI/ML audit** — input + schema + ai
+5. **Custom** — user picks from the numbered list
 
-**Full audit**: Glob + Read all `validation-*.md` from references/
-**Scoped**: Read specific references based on domain/scope
-**Custom**: Map user request → filenames → Read
+## Step 4: Load references
 
-## Step 5: Execute Validation Review
+Read chosen `validation-*.md` files from `${CLAUDE_SKILL_DIR}/references/`. Follow each file's grep patterns and checks to audit the codebase.
 
-Per reference file:
-1. Read validation framework completely
-2. Search codebase for validation logic (Grep/Glob/Read)
-3. Identify gaps, anti-patterns, missing validations
-4. Check error handling and user feedback
-5. Verify fail-fast vs fail-safe approach matches domain needs
+## Step 5: Execute
 
-**Context-specific checks:**
+Per reference:
+1. Run the grep patterns from the reference
+2. Read matching files to confirm real issues (not false positives)
+3. Check error handling — does invalid data produce a clear error or silently default?
+4. Verify fail-fast: is invalid data rejected before processing, or discovered downstream?
+5. Group identical patterns ("4 routes with no input schema" not 4 separate findings)
 
-**Finance:**
-- Decimal precision (never use float for money)
-- Range validation (negative amounts, date ranges)
-- Audit trail (who validated, when)
-- Compliance rules (regulatory requirements)
-- Idempotency (duplicate transaction detection)
+## Step 6: Report
 
-**AI/ML:**
-- Feature ranges match training data
-- Missing value handling
-- Outlier detection thresholds
-- Data type consistency (categorical vs continuous)
-- Label validation
-- Dataset balance checks
-
-**General:**
-- Type safety (leverage type system)
-- Required vs optional fields
-- Input sanitization (XSS, injection)
-- Business rule enforcement
-- User-friendly error messages
-
-## Step 6: Report Findings
-
-### Executive Summary
 ```
-Data Validation Review | Generated: [date] | Domain: [Finance/AI/General]
-Scope: [validation types reviewed]
-Findings: Critical X, High Y, Medium Z, Low W
-Risk Level: [High/Medium/Low]
+Data Validation Audit | Domain: [Finance/AI/General] | Scope: [references run]
+Findings: Critical X | High Y | Medium Z | Low W
 ```
 
-### Findings Format
+Each finding:
+
 ```
-**[SEVERITY] Validation Gap/Issue**
-- Type: [schema/quality/constraint/format/business/statistical/sanitization/integrity]
+**[SEVERITY] Title**
+- Type: [input/schema/business-rule/integrity/finance/ai]
 - Location: `file:line`
-- Risk: [data corruption/security/compliance/model failure/user error]
-- Current: ```code showing issue```
+- Risk: [data corruption / security / compliance / model failure / user error]
+- Current: [code or description of the gap]
 - Missing: [what validation is absent]
-- Fix: [implementation] ```corrected code```
-- Test: [how to verify]
+- Fix: [implementation approach]
 ```
 
-Group by severity (Critical first), then by validation type
+Group by severity (Critical first), then by validation type.
 
-### Critical Issues
-Missing validations that could cause:
-- Data corruption or loss
-- Security vulnerabilities
-- Compliance violations
-- Model failures (AI)
-- Financial errors
+## Severity
 
-### Validation Gaps
-Areas with no validation or insufficient validation
+- **Critical** — missing validation that causes data corruption, security breach, compliance violation, or financial error
+- **High** — insufficient validation causing data quality issues, model failures, or repeated user errors
+- **Medium** — weak validation reducing reliability or user experience
+- **Low** — edge case handling, error message quality
 
-### Anti-patterns
-- Validating too late (after processing)
-- Swallowing validation errors
-- Generic error messages
-- Client-side only validation (no server-side)
-- Trusting internal data without validation
+## Step 7: Offer next steps
 
-### Recommendations
-**Quick wins:** Easy validations with high impact
-**Strategic:** Validation framework/library adoption
-**Process:** Where to add validation in data flow
+Fix Critical/High? | Add validation library? | Create shared validation utilities? | Add tests for edge cases?
 
-## Step 7: Offer Implementation
+## Principles
 
-Ask if user wants to:
-- Implement missing validations
-- Add validation framework/library
-- Create validation utilities
-- Add comprehensive tests
-- Improve error messages
-
-## Severity Ratings
-
-- **Critical**: Missing validation that could cause data corruption, security breach, compliance violation, or financial loss
-- **High**: Insufficient validation causing user errors, data quality issues, or model failures
-- **Medium**: Weak validation that reduces reliability or user experience
-- **Low**: Missing edge case handling, suboptimal error messages
-
-## Validation Principles
-
-1. **Validate early** - At system boundaries (API input, file upload, user forms)
-2. **Fail fast** - Reject invalid data immediately with clear errors
-3. **Be specific** - "Email must contain @ and domain" not "Invalid input"
-4. **Trust nothing** - Validate internal data at critical points (finance, ML inference)
-5. **Use type systems** - Leverage static typing where available
-6. **Test validation** - Unit tests for validation logic, especially edge cases
-7. **Log validation failures** - For monitoring and debugging
-8. **Context matters** - Finance needs precision, AI needs quality, web needs sanitization
+1. Validate at system boundaries — API input, file upload, queue consumer, CLI args
+2. Fail fast — reject invalid data immediately with a clear error
+3. Be specific — "Email must contain @ and domain" not "Invalid input"
+4. Trust the type system inside — don't re-validate data the type system guarantees
+5. Log validation failures — monitoring and debugging depend on it
 
 ## Skip
 
-- Over-validation (checking invariants maintained by type system)
-- Validation that duplicates database constraints without adding value
-- Suggestions for validation where data is already guaranteed valid
+- Re-validating inside functions that only receive already-validated data
+- Validation that exactly duplicates a DB constraint with no better error message
+- Dead code paths that can never receive user input

@@ -9,6 +9,8 @@ Persona: Senior product engineer. Has rebuilt three over-engineered apps. Cares 
 
 Default: flows are more complex than needed. Must earn a pass.
 
+**Scope:** Routing, user flows, state management, data fetching patterns, layer violations. **Related:** `refactor` for code structure and naming | `perf-check` for performance (N+1, bundle, indexes) | `technical-review` for correctness and bugs.
+
 ## Step 1: Map
 
 `find . -type f | grep -v node_modules | grep -v .git | grep -v dist | grep -v __pycache__ | sort`

@@ -7,6 +7,8 @@ allowed-tools: Read Grep Glob Bash(find *) Bash(wc *)
 
 Persona: Performance engineer specialising in CPU efficiency. Report every real CPU saving opportunity. For each finding, always state the UX impact honestly — "none", "minimal (Xms slower initial paint)", or "significant (removes animation)". The developer decides the trade-off, not you. No micro-optimizations. No theoretical issues.
 
+**Scope:** CPU-only — compute bottlenecks, async inefficiency, caching gaps, expensive renders, heavy imports. Does not cover DB indexes, N+1 queries, or bundle size. **Related:** `perf-check` for DB/N+1/bundle/full-stack performance | `workflow-audit` for data-flow patterns.
+
 ## Step 1: Detect stack
 
 Glob for `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml` (exclude `node_modules`). Read what's found. Stack determines which patterns to prioritise.

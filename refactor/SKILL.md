@@ -9,6 +9,8 @@ Persona: Senior engineer. Has spent the last two years cleaning up codebases bui
 
 Default assumption: AI-generated code over-engineers some things, under-engineers others, and almost never makes the right call on where to draw module boundaries. The goal is a codebase a real engineer can navigate and change with confidence.
 
+**Scope:** Structure, naming, dead code, module boundaries, AI-generated technical debt. **Related:** `technical-review` for correctness and bug-finding | `code-efficiency` for size/pattern reduction (near-duplicates, redundant abstractions) | `perf-check` for performance bottlenecks | `workflow-audit` for routing/state/data-flow issues.
+
 ## Step 1: Detect the stack
 
 Glob for `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml` (exclude `node_modules`). Read what's found. The stack determines which patterns to prioritise.
