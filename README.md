@@ -79,6 +79,12 @@ The `copy-seo` reference covers full-page SEO copy: H1, H2s, body opening, meta,
 | `observability` | Observability audit — structured logging, error tracking, metrics/health checks (3 sub-references) |
 | `resilience` | Resilience audit — error handling strategy, retry/backoff/circuit-breakers, timeouts/degradation |
 
+### Documentation
+
+| Skill | What it does |
+|-------|-------------|
+| `documentation` | Documentation audit + writing — README completeness, inline comment quality, API reference docs |
+
 ---
 
 ## Installation
@@ -107,6 +113,9 @@ ln -s ~/claude-skills/api-design api-design
 # Observability & resilience
 ln -s ~/claude-skills/observability observability
 ln -s ~/claude-skills/resilience resilience
+
+# Documentation
+ln -s ~/claude-skills/documentation documentation
 
 # Testing
 ln -s ~/claude-skills/testing testing
@@ -157,6 +166,7 @@ ln -s ~/claude-skills/social-audit social-audit
 /design-interactions  # Design microinteractions
 /auth-design          # Design auth architecture before coding
 /social-audit         # Audit retention mechanics and hook cycle
+/documentation        # Audit or write README, inline docs, API docs
 ```
 
 ## Skill Structure
