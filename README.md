@@ -27,6 +27,14 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 | `workflow-audit` | User flows, routing tangles, state management, waterfall fetches, logic in wrong layer |
 | `data-validation` | Validation audit — input, schema, business rules, integrity, finance, AI/ML (modular sub-references) |
 
+### Architecture
+
+| Skill | What it does |
+|-------|-------------|
+| `auth-design` | Auth/authorization architecture — entity model, permission matrix, flows, provider recommendation |
+| `api-design` | Design or review a REST API — naming, response shapes, error contract, pagination, versioning |
+| `social-audit` | Retention mechanics audit — hook cycle (trigger/action/reward/investment), dark patterns |
+
 ### Testing
 
 | Skill | What it does |
@@ -64,12 +72,12 @@ The `copy-seo` reference covers full-page SEO copy: H1, H2s, body opening, meta,
 | `design` | Design distinctive UI sections and components; avoids generic template patterns |
 | `design-interactions` | Microinteractions and motion — avoids generic hover/fade/scale defaults |
 
-### Product & Architecture
+### Observability & Resilience
 
 | Skill | What it does |
 |-------|-------------|
-| `auth-design` | Auth/authorization architecture — entity model, permission matrix, flows, provider recommendation |
-| `social-audit` | Retention mechanics audit — hook cycle (trigger/action/reward/investment), dark patterns |
+| `observability` | Observability audit — structured logging, error tracking, metrics/health checks (3 sub-references) |
+| `resilience` | Resilience audit — error handling strategy, retry/backoff/circuit-breakers, timeouts/degradation |
 
 ---
 
@@ -92,6 +100,13 @@ ln -s ~/claude-skills/cpu-optimisation cpu-optimisation
 # Workflow & data
 ln -s ~/claude-skills/workflow-audit workflow-audit
 ln -s ~/claude-skills/data-validation data-validation
+
+# Architecture
+ln -s ~/claude-skills/api-design api-design
+
+# Observability & resilience
+ln -s ~/claude-skills/observability observability
+ln -s ~/claude-skills/resilience resilience
 
 # Testing
 ln -s ~/claude-skills/testing testing
@@ -128,6 +143,9 @@ ln -s ~/claude-skills/social-audit social-audit
 /cpu-optimisation     # CPU audit with UX-impact scoring
 /workflow-audit       # Untangle routing, state, and data flow
 /data-validation      # Find validation gaps (input/schema/finance/AI)
+/api-design           # Design or review a REST API
+/observability        # Audit logging, error tracking, metrics
+/resilience           # Audit retry logic, timeouts, graceful degradation
 /testing              # Audit test quality or write missing tests
 /security-audit       # OWASP security review
 /accessibility        # WCAG 2.2 AA accessibility audit
