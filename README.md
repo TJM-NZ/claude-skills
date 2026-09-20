@@ -71,6 +71,7 @@ The `copy-seo` reference covers full-page SEO copy: H1, H2s, body opening, meta,
 | `design-system` | Establish design tokens — colour, typography, spacing, component patterns (run once per project) |
 | `design` | Design distinctive UI sections and components; avoids generic template patterns |
 | `design-interactions` | Microinteractions and motion — avoids generic hover/fade/scale defaults |
+| `de-slop` | Audit for generic AI look and feel — visual, layout, interaction, UI copy; recommends replacements, fixes only when asked |
 
 ### Observability & Resilience
 
@@ -144,6 +145,7 @@ ln -s ~/claude-skills/copywrite copywrite
 ln -s ~/claude-skills/design design
 ln -s ~/claude-skills/design-system design-system
 ln -s ~/claude-skills/design-interactions design-interactions
+ln -s ~/claude-skills/de-slop de-slop
 
 # Architecture
 ln -s ~/claude-skills/auth-design auth-design
@@ -173,6 +175,7 @@ ln -s ~/claude-skills/social-audit social-audit
 /design               # Design a section or component
 /design-system        # Establish design tokens (run once)
 /design-interactions  # Design microinteractions
+/de-slop              # Audit for AI slop, recommend fixes
 /auth-design          # Design auth architecture before coding
 /social-audit         # Audit retention mechanics and hook cycle
 /documentation        # Audit or write README, inline docs, API docs
