@@ -1,122 +1,32 @@
 # Refactor
 
-Scans codebase for refactoring opportunities from the perspective of a senior engineer who has cleaned up AI-generated code. Identifies technical debt, unnecessary complexity, and maintainability issues.
+Finds structural debt worth fixing and turns it into small, safe steps. Refactoring here means changing structure without changing behaviour.
 
-## What It Does
+## What it covers
 
-Identifies opportunities to simplify, improve maintainability, and reduce technical debt:
+| Module | Looks at |
+|--------|----------|
+| `smells.md` | Oversized modules, coupling smells, naming, dead code, types, inconsistent patterns, AI-generated code tells |
+| `duplication.md` | Repeated boilerplate in handlers, the same shape defined at several layers, parallel CRUD, near-duplicate files, hand-rolled framework features |
+| `structure.md` | Pass-through layers, module boundaries, dependency direction, cycles, barrel files, config and flags |
 
-- **Unnecessary Abstraction** - Layers that add no value, premature generalization
-- **Code Duplication** - Similar logic in multiple places, copy-paste code
-- **Naming Issues** - Generic names, misleading names, inconsistent conventions
-- **Structural Problems** - God objects, tight coupling, missing separation of concerns
-- **Dead Code** - Unused imports, commented code, unreachable branches
-- **Over-Engineering** - Complex solutions to simple problems
-- **Under-Engineering** - Missing abstractions where duplication is rampant
+## How it works
 
-## When to Use
+1. **Goal:** why now? Prioritises the area you are about to change.
+2. **Map:** sections, file counts and the layer chain from data to UI.
+3. **Hotspots:** large files that change often, from `git log` churn. Debt costs most there.
+4. **Scan** the chosen modules.
+5. **Safety net:** each candidate is marked Covered, Partial or None for test coverage. With None, the first step is characterisation tests.
+6. **Report** with scale, steps, a cost check and a suggested order.
 
-- Before adding major features (clean foundation)
-- After rapid prototyping phase
-- Onboarding new team members (reduce confusion)
-- Technical debt review
-- Post-AI-assisted development cleanup
-- Improving codebase maintainability
+## What counts as a finding
 
-## Approach
+Reported when it appears in 3+ places (rule of three), removes a layer, sits in a hotspot, blocks the upcoming change, or saves roughly 50+ lines. Single spots go in a short Low list.
 
-1. **Map codebase structure** - Identify modules, layers, patterns
-2. **Detect patterns** - Find duplication, abstraction issues, naming problems
-3. **Assess complexity** - Identify over/under-engineered areas
-4. **Prioritize refactoring** - High-value changes first
-5. **Provide specific refactorings** - Concrete before/after examples
+## Cost check
 
-## Output Format
+Every recommendation gets Safe, Conditional or Avoid after checking: wrong abstraction, hot-path cost, bundle splitting and caching, type safety, public API changes.
 
-```
-**[PRIORITY] Refactoring Opportunity**
-- Type: [abstraction/duplication/naming/structure/dead-code/complexity]
-- Location: `file:line` (or multiple files)
-- Problem: [why current approach is problematic]
-- Current: [existing code]
-- Refactored: [improved version]
-- Benefit: [maintainability/readability/testability improvement]
-- Effort: [S/M/L - hours to implement]
-```
+## Related
 
-## Priority Levels
-
-- **High** - Blocking feature work, causing bugs, confusing all developers
-- **Medium** - Slowing development, technical debt accumulating
-- **Low** - Nice-to-have, minor improvements, polish
-
-## Example Usage
-
-```bash
-/refactor
-```
-
-Options:
-1. Full codebase refactoring scan
-2. Specific directory/module focus
-3. Quick wins only (high value, low effort)
-
-## Common Refactoring Opportunities
-
-### Abstraction Issues
-- Functions with one line that just call another function
-- Classes with single method (should be function)
-- Interfaces for only one implementation
-- Utils/helpers dumping ground
-
-### Duplication
-- Copy-pasted blocks with minor variations
-- Similar validation logic across forms
-- Repeated data transformations
-- Duplicated constants/configuration
-
-### Naming
-- Variables named `data`, `result`, `temp`, `obj`
-- Class names like `Manager`, `Handler`, `Helper` (no domain meaning)
-- Inconsistent naming conventions
-- Misleading names (function says one thing, does another)
-
-### Structural
-- God objects doing too much
-- Tight coupling (changing A breaks B, C, D)
-- Missing domain boundaries
-- Business logic in UI components
-
-### Dead Code
-- Commented-out code blocks
-- Unused imports and exports
-- Unreachable if/else branches
-- Functions called nowhere
-
-### Complexity
-- Nested ternaries (hard to read)
-- Boolean parameters (should be two functions)
-- Functions doing multiple things
-- Config systems for single config value
-
-## Philosophy
-
-Not all code needs refactoring. Focus on:
-- Code that's actively changing (high churn)
-- Code that's hard to understand (blocks new devs)
-- Code that's causing bugs (complexity breeds errors)
-
-Don't refactor:
-- Code that works and never changes (leave it alone)
-- For "cleanliness" sake (focus on value)
-- Before understanding why it exists (might have good reason)
-
-## For Employers
-
-Demonstrates:
-- Understanding of technical debt and maintainability
-- Ability to balance refactoring with feature delivery
-- Knowledge of common code smells
-- Experience with AI-generated code cleanup
-- Pragmatic approach (refactor what matters, not everything)
-- Systematic thinking about code quality
+`technical-review` (bugs, merge-readiness) | `perf-check` (speed, N+1) | `testing` (safety net) | `dep-audit` | `de-slop`

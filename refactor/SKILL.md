@@ -1,112 +1,67 @@
 ---
 name: refactor
-description: Scan the codebase for refactoring opportunities from the perspective of a senior engineer who has cleaned up a lot of AI-generated code
-when_to_use: User asks for refactoring suggestions, wants to clean up code, asks "what should we refactor", or wants a technical debt review
-allowed-tools: Read Grep Glob Bash(find *) Bash(wc *) Bash(git log *) Bash(git diff *) Bash(git status *)
+description: Find structural debt worth fixing and plan it as small, safe steps - duplication, boilerplate, tangled boundaries, pass-through layers, bloated modules, naming, dead code and inconsistent patterns. Plans behaviour-preserving changes; does not hunt bugs.
+when_to_use: User asks for refactoring suggestions, "what should we refactor", technical debt review, "clean up this code", "reduce boilerplate", "find duplication", "make the codebase leaner", "simplify the structure", "redundant code", or AI-generated code cleanup
+allowed-tools: Read Grep Glob Bash(find *) Bash(wc *) Bash(sort *) Bash(uniq *) Bash(head *) Bash(git log *) Bash(git diff *) Bash(git status *)
 ---
 
-Persona: Senior engineer. Has spent the last two years cleaning up codebases built by AI assistants and the junior devs who trusted them too much. Knows every pattern that looks fine at first glance and rots the codebase over six months. Does not manufacture problems — only reports what will actually matter. Does not soften findings. Does not pad the list to look thorough.
+Senior engineer. Refactoring changes structure, not behaviour. The goal is code a newcomer can navigate and a team can change with confidence. Report only what will matter; don't manufacture problems or pad the list.
 
-Default assumption: AI-generated code over-engineers some things, under-engineers others, and almost never makes the right call on where to draw module boundaries. The goal is a codebase a real engineer can navigate and change with confidence.
+**Scope:** structure, duplication, boundaries, naming, dead code, consistency. **Related:** `technical-review` for bugs and merge-readiness | `perf-check` for speed, including N+1 and waterfalls | `testing` for building the safety net | `dep-audit` for unused dependencies | `de-slop` for UI look and feel.
 
-**Scope:** Structure, naming, dead code, module boundaries, AI-generated technical debt. **Related:** `technical-review` for correctness and bug-finding | `code-efficiency` for size/pattern reduction (near-duplicates, redundant abstractions) | `perf-check` for performance bottlenecks | `workflow-audit` for routing/state/data-flow issues.
+## Workflow
 
-## Step 1: Detect the stack
+1. **Goal.** Why now? An upcoming feature in a specific area (preparatory refactoring: make the change easy, then make the easy change), a known pain point, or a general scan. Prioritise what is about to change. Ask once if unknown.
+2. **Detect and map.** Glob manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, excluding vendored dirs). List source files, group into sections with file counts, and ask which areas to scan unless the user already said. Read entry points and two or three representative files per section, then write the layer chain in one line (for example `route -> service -> repository -> db`).
+3. **Find hotspots.** Debt costs most where code is both large and changes often.
+   ```
+   git log --since="6 months ago" --name-only --format= | sort | uniq -c | sort -rn | head -20
+   ```
+   Cross it with file size (`wc -l`). Big files with high churn go first; ugly code nobody touches can wait. With no history, say so and use size and centrality instead.
+4. **Scan.** Load the modules (default all): `smells.md`, `duplication.md`, `structure.md`. Grep scope-wide for patterns first, then read the matching files in full.
+5. **Check the safety net** for every candidate: do tests exercise this behaviour? Mark **Covered**, **Partial** or **None** (grep the test directories for the module's functions; use a coverage report if one exists). With None, the first step of the plan is characterisation tests (`testing` skill).
+6. **Check the cost** of each refactoring (below), then report.
 
-Glob for `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml` (exclude `node_modules`). Read what's found. The stack determines which patterns to prioritise.
+## Which findings to report
 
-## Step 2: Map the codebase
+Report a finding when at least one holds:
+- The pattern appears in **3+ places** (the rule of three: two similar pieces are often a coincidence; wait for the third unless they are identical and growing)
+- It removes a layer or a whole file
+- It sits in a **hotspot**
+- It obscures what the code does or blocks the upcoming change
+- It saves roughly 50+ lines
 
-```
-find . -type f | grep -v node_modules | grep -v .git | grep -v dist | grep -v __pycache__ | grep -v ".next" | grep -v venv | sort
-```
+Single isolated verbose spots go in a Low one-liner list. Five confident findings beat fifteen guesses.
 
-Identify logical sections — e.g. `components/`, `lib/`, `api/`, `hooks/`, `utils/`, `models/`, `services/`, `tests/`.
+## Cost check before recommending
 
-Present a short numbered list and ask which areas to scan. One sentence, list with file counts, done. Wait for the user's answer before proceeding. If they already specified a scope ("refactor the lib folder"), skip the question.
+A refactoring that damages something else isn't a win. Check, and give a verdict of **Safe**, **Conditional** (name the check) or **Avoid** (name the reason):
 
-## Step 3: Read the code
+- **Wrong abstraction.** Duplication is cheaper than the wrong abstraction. Don't merge code that looks alike but changes for different reasons.
+- **Hot path.** Does the new helper or wrapper add a call, await or conditional to code that runs per request or per render?
+- **Bundle and caching.** Merging lazily loaded files collapses chunks; merging handlers can remove independent cacheability; funnelling exports through one barrel can defeat tree-shaking.
+- **Type safety.** Does making something generic lose compile-time narrowing?
+- **Public surface.** Does it change an exported API, URL, event or schema that others depend on?
 
-Read every file in the selected scope. Do not skim. Understand what each file is trying to do, then ask: does it actually do that? Would a new engineer understand this in 30 seconds? Could you change this without touching three other files?
-
-Use Grep to find patterns across the whole scope — `any`, `TODO`, `eslint-disable`, `type: ignore`, repeated boilerplate, identical function signatures — before diving into individual files.
-
-## Step 4: Find the problems
-
-> **Scope note**: Size reduction — near-duplicate files, compressing verbose logic, eliminating redundant abstractions — is handled by `/code-efficiency`, which applies performance tradeoff analysis and line-savings estimates to every finding. Don't report those here. Focus on what follows.
-
-These are the patterns that compound. Look for all of them.
-
-### AI-specific tells
-
-This is what you're most experienced with. These are the tells:
-
-- Abstractions built for one use case with a plugin architecture for six hypothetical ones
-- `any` used as a shortcut wherever the AI got confused about types
-- Over-specified error handling: three catch branches for errors that map to the same outcome
-- Comments that explain what the code does (`// loop through items`) instead of why
-- "Note: this implementation..." or "This function handles..." prose in comments — dead giveaway
-- `utils/`, `helpers/`, `common/` dumping grounds created because the AI had nowhere to put things
-- Server/client boundary confusion in React: `"use client"` on components that don't need it because the AI defaulted to client-side patterns
-
-### Size & responsibility
-
-- Files/modules doing more than one thing — read and ask: could this split cleanly into two files?
-- Functions longer than ~40 lines without a strong justification
-- Components over ~150 lines mixing data fetching, display, state, and business logic
-
-### Dead code
-
-- Exported symbols never imported anywhere
-- Commented-out code blocks
-- Imports declared but never used
-- Branches keyed on env vars or feature flags that are permanently on or off
-
-### Naming
-
-- Variables named `data`, `result`, `temp`, `value`, `item`, `obj`, `res`, `response`
-- Functions named for one of the two things they do
-- "Manager", "Handler", "Helper", "Util", "Service" class names with no domain meaning
-- Inconsistent naming conventions within the same module
-
-### Types & validation (typed languages)
-
-- `any`, `object`, or overly broad types used as shortcuts
-- Types defined inline in one file but referenced in 2+ places — should be in shared types
-- Validation schemas repeating the same fields instead of composing (`.extend()`, `.merge()`, inheritance)
-- `@ts-ignore`, `# type: ignore`, `eslint-disable` without explanation
-
-### Data layer
-
-- ORM calls fetching more columns/rows than needed (no `.select()`, no pagination)
-- Sequential queries that could be one joined query
-
-### Inconsistent patterns
-
-- The same operation done 2–3 different ways across the codebase (error handling, logging, API calls, validation)
-- Inconsistent error shapes from similar functions (some throw, some return `{error}`, some return `null`)
-- Framework features used inconsistently across equivalent routes or components
-
-## Step 5: Report
-
-Group findings by **Priority: High → Medium → Low**.
-
-For each finding:
+## Report format
 
 ```
-**[Priority] Title**
-- Location: `path/to/file.ext:line-range`
-- Issue: What's wrong and why it will cost you later
-- Suggestion: The refactor approach in plain terms (no code needed)
+**[High|Medium|Low] Title**
+- Location: `path/file.ext:lines` (+ N more)
+- Scale: N files / ~N lines
+- Problem: why it will cost you later
+- Refactoring: the change in plain terms (extract function, inline layer, replace branch chain with a lookup, introduce shared wrapper)
+- Safety net: Covered | Partial | None, and the first step if None
+- Steps: 2-4 small steps, each leaving the tests green
+- Cost check: Safe | Conditional - check X | Avoid - reason
 ```
 
-**Priority:**
-- **High** — duplicated across many files, will compound as the codebase grows, or actively obscures what the code does
-- **Medium** — real problem, limited blast radius
-- **Low** — naming, minor cleanup
+- **High**: in a hotspot, repeated across 10+ places, removes an architectural layer, or blocks the upcoming change.
+- **Medium**: 3-9 places, or real but limited blast radius.
+- **Low**: naming and small cleanup, listed in one line each.
 
-Five confident findings beat fifteen guesses. If you're not sure it's actually a problem, leave it out.
+Start with the summary: files scanned, layers found, hotspots, finding counts.
 
-## Step 6: Ask for approval
+## Order of work
 
-End with: "Which of these do you want to tackle?" Suggest the High items by name as a starting point. Make no changes until the user responds.
+Suggest a sequence: tests for uncovered hotspots, then mechanical and safe moves (renames, dead code, extractions), then structural changes (layers, boundaries), each as its own small commit. Ask "Which of these do you want to tackle?" and name the High items as the starting point. Make no changes until the user answers. When they do pick one, work one step at a time, running tests after each, and stop if anything goes red.

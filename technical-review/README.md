@@ -1,75 +1,41 @@
 # Technical Review
 
-Comprehensive technical code review skill that identifies design flaws, code quality issues, error handling gaps, and architectural problems.
+Code review of a change or an area, focused on whether it is correct and safe to merge. Findings are labelled blocking or non-blocking and end in a ship / don't-ship verdict.
 
-## What It Does
+## Modes
 
-Performs systematic code review from a senior engineering perspective, finding real problems that would cause issues in production. Goes beyond style checking to identify:
+- **Change review** (default): reviews the diff against the base branch, reads callers of what changed, and judges it against the stated intent.
+- **Area audit**: reviews a chosen directory or the whole codebase.
 
-- **Structure/Design Issues** - Unnecessary abstractions, premature generalization, poor naming
-- **Code Quality** - Generic variable names, duplication, inconsistent conventions
-- **Error Handling** - Silent failures, missing edge cases, weak retry logic
-- **Testing Gaps** - Mock-heavy tests, missing error paths, meaningless assertions
-- **AI-Generated Code Tells** - Defensive null checks, verbose comments, type system bypasses
+## What it checks, in order
 
-## When to Use
+1. **Design**: fits the system, right place, right size
+2. **Correctness**: intent match, edge cases, async and concurrency, idempotency (`references/correctness.md`)
+3. **Safety**: authorisation, input handling, secrets (flags the smell; `security-audit` goes deeper)
+4. **Tests**: changed behaviour is protected by assertions that can fail
+5. **Conventions**: the project's documented rules, plus auth, mutation and i18n flows (`references/conventions.md`)
+6. **Polish**: naming, comments, dead code in the diff, non-blocking
 
-- Before shipping a feature or codebase
-- PR/code review requests
-- Identifying technical debt
-- Validating AI-assisted code quality
-- Learning what "production-ready" means
+It also suggests the project's test, lint and type-check commands and says plainly when nothing was run.
 
-## Approach
-
-1. **Map the codebase** - Understand structure before diving in
-2. **Read thoroughly** - No skimming, reads every file in scope
-3. **Pattern detection** - Uses grep to find anti-patterns across codebase
-4. **Severity classification** - BUG, DESIGN, SLOP, WEAK, STYLE
-5. **Actionable fixes** - Specific file:line references with exact corrections
-
-## Output Format
+## Output
 
 ```
-[SEVERITY] file.ext:line — What's wrong. Impact. Exact fix.
+[BLOCKING|NON-BLOCKING][CATEGORY] file.ext:line: what's wrong. What breaks. What to do.
 ```
 
-**Severities:**
-- `BUG` - Causes incorrect behavior, data loss, or crashes
-- `DESIGN` - Architectural mistakes that compound over time
-- `SLOP` - AI-generated filler with no value
-- `WEAK` - Handles easy cases, ignores hard ones
-- `STYLE` - Inconsistencies that reduce readability
+Categories: `BUG` `DESIGN` `ERROR` `SECURITY` `TEST` `CONVENTION` `POLISH` `QUESTION`.
 
-## Example Usage
+Ends with a verdict (Ship / Ship after fixing the blocking items / Don't ship), counts, and the single worst problem.
 
-```bash
-/technical-review
-```
+## Tone
 
-Then select scope:
-1. Specific directory (e.g., `src/components/`)
-2. Full codebase review
-3. Recent changes (git diff)
+Direct and specific by default, about the code, never the author. Say "roast my code" or "be brutal" for blunter wording and a skeptical starting position.
 
-## Key Checks
+## Fix loop (opt-in)
 
-- Functions longer than ~40 lines without justification
-- Variables named `data`, `result`, `temp`, `value`
-- Empty catch blocks or swallowed errors
-- Tests that only assert mocks were called
-- Comments that restate the code
-- `any`, `@ts-ignore`, `eslint-disable` without explanation
-- Copy-paste duplication across files
+`references/fix-loop.md`: repeated fix, verify, commit and re-review rounds. Only on explicit request, on a non-default branch, with passing tests before starting, and it stops on the first failed check.
 
-## Philosophy
+## Related
 
-Code must earn a pass, not the other way around. Reviews are blunt and precise - finds what's actually wrong and states exactly what to do instead. No hedging, no softening, just actionable technical feedback.
-
-## For Employers
-
-Demonstrates:
-- Deep understanding of code quality and maintainability
-- Ability to identify production risks before they ship
-- Knowledge of common pitfalls in AI-assisted development
-- Systematic approach to technical debt
+`refactor` (structural debt) | `perf-check` | `security-audit` | `testing` | `accessibility`

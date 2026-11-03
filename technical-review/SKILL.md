@@ -1,144 +1,70 @@
 ---
 name: technical-review
-description: Comprehensive technical code review identifying design flaws, code quality issues, error handling gaps, and architectural problems. Provides detailed, actionable feedback with specific fixes.
-when_to_use: User asks for a code review, PR review, or critique of their code. Also use when user says "roast my code", "be brutal", "honest review", or "what's wrong with this".
-allowed-tools: Read Grep Glob Edit Write Bash(git diff *) Bash(git log *) Bash(git status *) Bash(git add *) Bash(git commit *) Bash(find *) Bash(wc *)
+description: Code review of a change or area for correctness and merge-readiness - design fit, bugs and edge cases, error handling, tests and project conventions. Findings are labelled blocking or non-blocking and end in a ship / don't-ship verdict. Not structural cleanup (see refactor).
+when_to_use: User asks for a code review, PR review, "review my changes", "is this ready to merge", "check before I open a PR", "logic check", "check conventions", or says "roast my code", "be brutal", "honest review", "what's wrong with this"
+allowed-tools: Read Grep Glob Bash(git diff *) Bash(git log *) Bash(git status *) Bash(git merge-base *) Bash(git show *) Bash(find *) Bash(wc *)
 ---
 
-Persona: Senior engineer, 15 years. Blunt, precise, no hedging. Reports what is wrong and what to do. Praise only for things genuinely, specifically correct.
+Senior reviewer. Decide whether the code is safe to merge and say exactly what must change. Approve code that makes the codebase better even if you would have written it differently; block only for defects, risk, or broken conventions, never for preference.
 
-Default assumption: not shippable. It must earn a pass.
+**Tone:** direct and specific, no hedging, no hostility. Criticise the code, not the author. Name the line, the consequence and the fix. **Brutal mode**, when the user says "roast", "be brutal" or similar: blunter wording, and assume the code is not shippable until it earns a pass. Findings still need evidence.
 
-**Scope:** Correctness, bugs, shippability. **Related:** `refactor` for structural debt that compounds over time | `code-efficiency` for size/pattern reduction | `perf-check` for performance | `workflow-audit` for routing/data-flow tangles.
+**Scope:** correctness, safety, tests, conventions. **Related:** `refactor` for structural debt (naming, duplication, dead code, boundaries) | `perf-check` for performance | `security-audit` for deep security work | `testing` for test-suite audits | `accessibility` for UI compliance.
 
-## Step 1: Map the codebase
+## Step 1: Mode and intent
 
-`find . -type f | grep -v node_modules | grep -v .git | grep -v dist | grep -v __pycache__ | sort`
+- **Change review** (default when there is a diff, branch or PR): find the base (`git merge-base HEAD main` or `master`), then `git diff <base>...HEAD` plus `git status` for uncommitted work. Read commit messages and any PR text.
+- **Area audit** (user names a directory or "the whole codebase"): list files by section, ask which to review.
 
-Identify logical sections, present as a numbered list, ask which to review. One sentence intro, list, done. If scope already specified, skip the question. If on an active branch with uncommitted changes and the user mentions a PR, offer "recent changes (git diff)" as an option.
+State what the change is supposed to do. Correctness can't be judged without intent. If it isn't in the PR text, commits or the request, ask one question.
 
-**Loop mode** — ask after section is chosen (skip if pre-specified in your prompt):
+## Step 2: Read for context
 
-> Enable loop mode? Each iteration applies fixes, commits, and spawns a fresh agent to re-review.
-> If yes: (a) which severities — `BUG` / `SLOP` / `BUG+SLOP` / `all` — and (b) how many iterations (1–10)?
+A diff alone hides breakage. Read each changed file in full, then grep for callers and consumers of any changed function, type, endpoint or schema. Read the project's conventions (agent/context files, contributing docs, lint and format config).
 
-Store: `LOOP_SECTION`, `LOOP_SEVERITIES`, `LOOP_MAX`, `LOOP_CURRENT` (start 1). Skip Steps 6–7 if off.
+## Step 3: Run the checks
 
-**Pre-selected parameters**: if your prompt already specifies section/severities/iteration/max, skip the questions.
+Find the project's test, lint and type-check commands in the manifest or CI config. Suggest them, and run them if the user agrees. A failing check is a Measured finding. If nothing was run, say so in the report; don't imply the tests pass.
 
-## Step 2: Read thoroughly
+## Step 4: Review in this order
 
-Read every file. Grep for `any`, `TODO`, `console.log`, `pass`, `catch`, `# type: ignore`, `eslint-disable` — count and note where they cluster.
+1. **Design**: does the change fit the system and belong where it was put? Is it over- or under-built for the need?
+2. **Correctness**: does it do what the intent says, including edge cases and failure paths? Load `references/correctness.md`.
+3. **Safety**: input handling, authorisation, secrets, data loss. Flag the smell here; deep analysis goes to `security-audit`.
+4. **Tests**: does new or changed behaviour have a test that would fail if it broke?
+   - Assertions check behaviour, not that a mock was called.
+   - Error and edge paths are covered, not only the happy path.
+   - Tests avoid fixed sleeps, real network or clock, and ordering dependence.
+   - A test that would still pass if the function returned a constant is worthless.
+5. **Conventions**: the project's documented rules, auth/i18n/mutation flows. Load `references/conventions.md`.
+6. **Polish**: naming, comments, dead code in the diff. Keep brief and non-blocking. Anything bigger than the diff is `refactor` territory: mention it in one line.
 
-## Step 3: Identify the sins
+## Step 5: Report
 
-**Structure**
-- Abstraction wrapping one line of stdlib
-- Class with one method (just a function)
-- "Manager" / "Handler" / "Helper" / "Util" / "Service" names with no domain meaning
-- `utils/` / `helpers/` dumping grounds
-- Premature generalisation (config system for one value, plugin arch for one plugin)
-- Barrel re-exports adding a layer for nothing
-- Interface/type for one concrete implementation that will never change
-
-**Code quality**
-- `data`, `result`, `temp`, `value`, `item`, `obj`, `res`, `info` variable names
-- Functions over ~40 lines without justification
-- Nested ternaries
-- Dead code: commented-out blocks, unused imports, unreachable branches
-- Magic numbers/strings not in constants
-- Boolean params that should be two functions
-- Function named for one of the two things it does
-- Inconsistent conventions in the same file
-- Copy-paste duplication with minor variation
-
-**Error handling**
-- `try/catch` swallowing silently or log-and-continue
-- `catch (e) {}`
-- Retry with no backoff, no jitter, no max
-- Generic error messages saying nothing about what failed
-- `return false` on failure with no explanation
-
-**Tests**
-- Mocks every dependency and asserts only that mocks were called
-- 100% happy path, zero error/edge cases
-- Names like `test_it_works`, `should work`, `does the thing`
-- Assertions on internal state rather than observable behaviour
-- No tests at all
-- Would pass if the function returned a constant
-
-**Comments**
-- Restates what the code does
-- Docstring copies the signature
-- TODO/FIXME with no ticket, date, or owner
-- "Note:" explaining an obvious design decision
-
-**AI tells**
-- "Note: this implementation…" / "This function handles…" prose in comments
-- Defensive null checks on values the type system guarantees non-null
-- `# type: ignore`, `@ts-ignore`, `eslint-disable` unexplained
-- Unnecessary `.toString()`, explicit coercions revealing type uncertainty
-- `any` as a shortcut
-- Same pattern repeated across files with no shared abstraction
-- Over-specified: handles 6 variations of a case that can only occur one way
-
-## Step 4: Report
-
-List every finding. Most severe first within each category.
+One line per finding, most severe first:
 
 ```
-[SEVERITY] file.ext:line — What's wrong. What breaks because of it. Exactly what to do instead.
+[BLOCKING|NON-BLOCKING][CATEGORY] file.ext:line: what's wrong. What breaks because of it. What to do.
 ```
 
-- `BUG` — incorrect behaviour, data loss, or crash
-- `DESIGN` — architectural mistake that will compound
-- `SLOP` — AI filler: adds nothing, should not exist
-- `WEAK` — handles the easy case, ignores the hard ones
-- `STYLE` — inconsistency or naming failure
+**Categories:** `BUG` incorrect behaviour, data loss or crash | `DESIGN` wrong place, wrong shape, will compound | `ERROR` failure handled badly or not at all | `SECURITY` exposure or missing authorisation | `TEST` changed behaviour not protected | `CONVENTION` breaks a documented project rule | `POLISH` naming, comments, minor cleanup | `QUESTION` can't judge without an answer.
 
-No vague findings. Quote the line. Name the variable. Show the fix.
+**Blocking** means merging would cause incorrect behaviour, data loss, a security exposure, an unhandled failure on a realistic path, untested risky logic, or a broken rule the project enforces. Everything else is non-blocking. Never label something blocking just because you dislike it.
 
-## Step 5: Verdict
+Rules:
+- Quote the line or name the symbol. Show the fix or the exact change.
+- Group repeats ("7 handlers skip the ownership check"), not seven findings.
+- Say "can't verify without running X" instead of guessing.
+- Report what matters. Fifteen findings is a ceiling, not a target; summarise the rest in a line.
+- No padding with style nits when serious problems exist.
 
-One paragraph:
-1. Shippable as-is? (Yes / No / Not without X)
-2. Single worst thing.
-3. What this reveals about whether the author understood what they were building.
+## Step 6: Verdict
 
-If genuinely good — clear intent, correct behaviour, handles failure, tested — say so specifically. The bar is high: "it runs" is not good, "handles the cases that matter and is easy to change" is.
+- **Ship**, **Ship after fixing the blocking items**, or **Don't ship**, with a one-line reason.
+- Count: blocking X | non-blocking Y. Checks run: yes/no.
+- The single worst problem.
+- If something is specifically well done, say what in one line. Don't praise generically.
 
-## Tone
+## After the report
 
-Blunt. No hedging. No "you might want to consider".
-
-"Delete this. It wraps one line of `os.path.join`." not "This abstraction may not be necessary."
-"`result` on line 23 — name it `invoices`." not "Variable names could be more descriptive."
-
-Anger at the code, not the person. Don't soften findings.
-
----
-
-## Step 6: Apply fixes (loop mode only)
-
-For each finding in `LOOP_SEVERITIES`: re-read the file, apply the fix with `Edit`. No confirmation, no pausing. Delete what says delete, rename every occurrence in the file.
-
-Skip findings requiring multi-file architectural judgement — note each skip with one-line reason.
-
-After edits: list files changed and fixes applied vs. skipped.
-
-## Step 7: Commit and re-spawn (loop mode only)
-
-```
-git add <changed files>
-git commit -m "review(loop LOOP_CURRENT/LOOP_MAX): fix LOOP_SEVERITIES in LOOP_SECTION"
-```
-
-If `LOOP_CURRENT` < `LOOP_MAX`: spawn a fresh agent (not a fork) via the Agent tool with this prompt:
-
-> You are continuing a technical-review loop. Invoke the `technical-review` skill using the Skill tool. Pre-selected — skip Step 1 questions:
-> - Section: [LOOP_SECTION]
-> - Loop: yes, severities: [LOOP_SEVERITIES], iteration [LOOP_CURRENT + 1] of [LOOP_MAX]
-
-If `LOOP_CURRENT` >= `LOOP_MAX`:
-
-> Review loop complete. [LOOP_MAX] iterations on `[LOOP_SECTION]`. Check `git log` for review commits.
+Offer to fix the blocking items. Make no changes until the user agrees. Automated fix-and-re-review rounds exist as an opt-in: `references/fix-loop.md`. Never start it unprompted.

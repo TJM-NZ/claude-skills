@@ -8,10 +8,8 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `technical-review` | Correctness bugs, shippability verdict, AI tells, code quality. See also: `refactor`, `code-efficiency` |
-| `refactor` | Structural debt — module boundaries, naming, dead code, AI-generated bloat. See also: `technical-review`, `code-efficiency` |
-| `code-efficiency` | Architectural efficiency — redundant layers, data flow waste, systemic patterns across 10+ files |
-| `logic-check` | Logic/convention check before shipping — auth flows, i18n parity, mutation handlers, project conventions |
+| `technical-review` | Review a change or area for correctness and merge-readiness — blocking/non-blocking findings, tests, project conventions and auth/i18n/mutation flows, ship verdict. Opt-in fix loop. See also: `refactor` |
+| `refactor` | Structural debt, planned as small safe steps — duplication and boilerplate, layers and boundaries, naming, dead code, AI-generated bloat; hotspots from git history. See also: `technical-review` |
 
 ### Performance
 
@@ -99,8 +97,6 @@ cd ~/.claude/skills
 # Code quality
 ln -s ~/claude-skills/technical-review technical-review
 ln -s ~/claude-skills/refactor refactor
-ln -s ~/claude-skills/code-efficiency code-efficiency
-ln -s ~/claude-skills/logic-check.skill.md logic-check.skill.md
 
 # Performance
 ln -s ~/claude-skills/perf-check perf-check
@@ -152,8 +148,6 @@ ln -s ~/claude-skills/social-audit social-audit
 ```bash
 /technical-review     # Is this shippable?
 /refactor             # What structural debt will compound?
-/code-efficiency      # Where is the codebase doing more work than needed?
-/logic-check          # Check auth/i18n/data-flow before a PR
 /perf-check           # Find bottlenecks: DB, CPU, caching, frontend, memory
 /workflow-audit       # Untangle routing, state, and data flow
 /data-validation      # Find validation gaps (input/schema/finance/AI)
