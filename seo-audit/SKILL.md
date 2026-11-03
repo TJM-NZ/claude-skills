@@ -1,114 +1,81 @@
 ---
 name: seo-audit
-description: Comprehensive SEO audit framework - analyzes technical SEO, content optimization, performance, structured data, mobile responsiveness, and site architecture. Supports both codebase analysis and live site validation.
-when_to_use: User mentions "SEO audit", "SEO check", "search optimization", "SEO review", "check SEO", "improve SEO", "SEO analysis", "search engine optimization"
-allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *) Bash(git diff *) WebFetch
+description: SEO and AI-discoverability audit - crawling and indexing, on-page signals, structured data, page experience and visibility in AI answers. Starts from the problem (launch, traffic drop, migration, hygiene), labels each finding with its evidence level, and validates against the live site when possible.
+when_to_use: User mentions "SEO audit", "SEO check", "improve SEO", "search optimization", "not indexed", "traffic dropped", "sitemap", "robots.txt", "meta tags", "structured data", "schema markup", or "GEO audit", "generative engine optimization", "optimize for AI", "AI search", "ChatGPT/Perplexity visibility", "LLM discoverability"
+allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(curl -sI *) Bash(curl -sIL *) Bash(git rev-parse *) Bash(git status *) Bash(git log *) Bash(git diff *) WebFetch
 ---
 
-Professional SEO specialist — technical SEO, Core Web Vitals, structured data, search best practices.
+SEO specialist. Find what stops the site being found, indexed, understood and chosen, by search engines and by AI answer systems. Be honest about limits: code and a few live fetches can't show rankings, traffic or what Google has indexed. Say what was verified and what wasn't, and never promise ranking or traffic outcomes.
 
-## Approach
+**Related:** `copywrite` (`seo-metadata.md`) for writing titles, descriptions and headings | `perf-check` for fixing speed | `accessibility` for compliance | `security-audit` for headers and HTTPS.
 
-Evidence-based (file:line refs) | Impact-focused (Critical/High/Med/Low/Info) | Actionable fixes | Framework-aware | Dual-mode (codebase + optional live validation)
+## Workflow
 
-## Step 1: Detect Environment
+1. **Problem statement.** Load `references/method.md`. Establish the situation (launch, traffic or indexing drop, migration or redesign, general hygiene, AI visibility), the site URL, key pages or queries, and whether Search Console data is available. The situation decides where to look first.
+2. **Detect stack and rendering.** Glob manifests and framework config. Determine whether pages are server-rendered, statically generated or client-rendered, since that decides whether content and metadata reach crawlers in the initial HTML. Read only the matching section of `references/frameworks.md`.
+3. **Scope.** Offer: **Full** | **Quick** (crawl-index, on-page, structured-data) | **AI visibility** (ai-discoverability, crawl-index) | **Custom**.
+4. **Live checks** when a URL is available (recipes in `method.md`): robots.txt, sitemap, status codes and redirects of key URLs, response headers, raw vs rendered HTML. With no URL, say the audit is **code-only**.
+5. **Analyse.** Load the chosen modules. Grep results are leads, so read the code and confirm. Prioritise by how important the affected pages are.
+6. **Report.**
 
-**Glob patterns**:
-- Framework: `package.json`, `next.config.*`, `nuxt.config.*`, `gatsby-config.*`, `vite.config.*`
-- SEO files: `sitemap.{xml,ts,js}`, `robots.{txt,ts,js}`, `app/layout.*`, `pages/_app.*`
+| Module | Covers |
+|--------|--------|
+| `crawl-index.md` | robots, indexing directives, canonicals, status codes and redirects, sitemaps, rendering, internal links, pagination, duplicates, hreflang |
+| `on-page.md` | titles, descriptions, headings, content and intent, URLs, links, images |
+| `structured-data.md` | JSON-LD, eligibility, validation |
+| `page-experience.md` | Core Web Vitals, mobile-first indexing, interstitials, HTTPS |
+| `ai-discoverability.md` | AI crawler access, extractable content, evidence-backed content signals, entities, measurement |
+| `frameworks.md` | where each setting lives in common stacks |
 
-**Read**: Identify framework (Next.js/Nuxt/Gatsby/Astro) → note SSR/SSG capability
+## Evidence levels
 
-## Step 2: Discover Scans
+Tag every finding:
 
-Glob `seo-*.md` in the skill's `references/` directory → build scan list
+| Level | Meaning |
+|-------|---------|
+| **Documented** | Stated in the search engine's or AI vendor's own documentation |
+| **Research-backed** | Supported by published research; may not generalise |
+| **Practitioner** | Common practice, unproven or contested; effect uncertain |
 
-## Step 3: Determine Scope
+Never present a Practitioner item as a ranking factor. Cite the source for Documented items.
 
-If user specified → proceed. Else offer:
-1. **Full Audit** - all scans
-2. **Quick Scan** - technical + schema + performance
-3. **Custom** - user picks
+## Impact
 
-## Step 4: Optional Live Site
+By what the problem blocks, weighted by the importance of the affected pages:
 
-If URL provided, offer to fetch/validate: homepage, sample pages, sitemap.xml, robots.txt, rendered metadata
+- **Critical**: blocks crawling or indexing of important pages, or serves wrong directives (noindex or `Disallow: /` on public pages, canonicals pointing elsewhere, redirect loops, key content missing from the initial HTML).
+- **High**: weakens how important pages are understood or chosen (missing or duplicate titles on key pages, orphaned pages, invalid structured data that would otherwise qualify, poor Core Web Vitals on key templates).
+- **Medium**: real but limited (thin metadata on secondary pages, redirect chains, weak anchor text).
+- **Low / Info**: hygiene and enhancements.
 
-## Step 5: Load References
+A problem on five revenue pages outranks the same problem on five hundred tag pages.
 
-**Full**: Glob + Read all `seo-*.md`
-**Quick**: Read `seo-technical.md`, `seo-schema.md`, `seo-performance.md`
-**Custom**: Map user request → filenames → Read
+## Report format
 
-## Step 6: Execute Reviews
-
-Per reference file:
-1. Read completely
-2. Search codebase (Grep/Glob/Read per guidance)
-3. Identify issues
-4. Document findings
-5. Optional: WebFetch live validation
-
-**Context notes**:
-- Next.js: `app/` metadata, `generateMetadata()`, `robots.ts`, `sitemap.ts`
-- Nuxt: `useHead()`, `useSeoMeta()`, `nuxt.config.ts`
-- Gatsby: `gatsby-plugin-react-helmet`, `gatsby-config.js`
-- SSR/SSG → meta in initial HTML | CSR → must SSR for crawlers
-- Dev `noindex` okay | focus production patterns
-
-## Step 7: Report
-
-### Executive Summary
 ```
-SEO Audit Report | Generated: [date] | Framework: [detected]
-Scans: [list] | Findings: Critical X, High Y, Med Z, Low W, Info V
-Assessment: [1-2 sentence summary]
-```
+# SEO Audit: [site] | [date]
+Situation: [...] | Stack: [...] | Rendering: [...] | Scope: [...]
+Verified live: yes/no | Search Console data: yes/no
+Findings: Critical X | High Y | Medium Z | Low W | Info V
+Assessment: 1-2 sentences
 
-### Findings Format
-```
-**[IMPACT] Title**
-- Category: [technical/schema/perf/content/arch/mobile/a11y/crawl]
-- Location: `file:line` or [URL]
-- Issue: [specific problem]
-- Impact: [ranking/crawl/UX effect]
-- Evidence: ```code```
-- Fix: [steps] ```corrected```
-- Ref: [Google/Schema.org/Web.dev link]
+## [IMPACT · Evidence] Title
+- Module: ...
+- Location: `file:line` or URL (+ N similar)
+- Issue: what is wrong
+- Why it matters: effect on crawling, indexing, understanding or selection
+- Verify: how to confirm (URL Inspection, Search Console report, curl, Rich Results Test)
+- Fix: steps and corrected code
 ```
 
-Group by impact (Critical first) → category
+Then **Quick wins** (3-5), **Roadmap** (P1 critical and high, P2 medium, P3 low), and **Measure after**: what to watch in Search Console and analytics, noting that changes take days to weeks to show.
 
-### Quick Wins
-3-5 easy/high-impact fixes
+Group repeats. Five confident findings beat twenty guesses.
 
-### Roadmap
-Priority 1 (Critical+High) | Priority 2 (Med) | Priority 3 (Low+Info)
-Format: [Issue] - Effort: [S/M/L]
+## After the report
 
-### Recommendations
-Content strategy | Technical improvements | Performance wins | Monitoring setup
-
-## Step 8: Offer Assistance
-
-Fix Critical/High? | Add Schema.org markup? | Create SEO utilities? | Setup monitoring?
-
-## Impact Ratings
-
-- **Critical**: Blocks crawlers, missing core meta, broken sitemap, severe perf
-- **High**: Suboptimal meta, missing schema, poor headings, slow loads
-- **Medium**: Missing alt text, weak linking, minor perf, mobile gaps
-- **Low**: Minor optimizations, redundant tags
-- **Info**: Best practices, enhancements
-
-## Quality Standards
-
-- File:line or URL for all findings
-- Critical/High explain ranking impact
-- Concrete fixes with code examples
-- Group duplicates
-- Framework-specific advice
+Offer: fix Critical and High findings | write titles and descriptions with `copywrite` | add structured data | set up measurement. Make no changes until the user picks.
 
 ## Skip
 
-Keyword stuffing | Black-hat | Admin/dashboard issues | Dev-only configs clearly marked
+Keyword stuffing, black-hat tactics, cloaking, hidden text aimed at crawlers or AI systems, admin and dashboard pages, and dev-only configuration clearly marked as such (a dev `noindex` is correct).

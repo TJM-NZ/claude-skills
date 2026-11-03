@@ -49,8 +49,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `seo-audit` | Technical SEO — metadata, schema markup, crawlability, Core Web Vitals, mobile |
-| `geo-audit` | GEO (AI discoverability) — structured data for ChatGPT/Perplexity/Gemini, conversational alignment |
+| `seo-audit` | SEO and AI-discoverability audit from a problem statement — crawl/indexing, on-page, structured data, page experience, AI answer visibility; live checks, evidence-labelled findings |
 
 ### Copywriting
 
@@ -126,7 +125,6 @@ ln -s ~/claude-skills/accessibility accessibility
 
 # SEO & discoverability
 ln -s ~/claude-skills/seo-audit seo-audit
-ln -s ~/claude-skills/geo-audit geo-audit
 
 # Copywriting
 ln -s ~/claude-skills/copywrite copywrite
@@ -155,8 +153,7 @@ ln -s ~/claude-skills/social-audit social-audit
 /testing              # Audit test quality or write missing tests
 /security-audit       # OWASP security review
 /accessibility        # WCAG 2.2 AA accessibility audit
-/seo-audit            # Technical SEO audit
-/geo-audit            # AI discoverability audit
+/seo-audit            # SEO + AI discoverability audit
 /copywrite            # Write copy for any touchpoint
 /design               # Design a section or component, including motion
 /design-system        # Establish design tokens (run once)

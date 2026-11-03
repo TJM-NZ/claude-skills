@@ -1,125 +1,40 @@
 # SEO Audit
 
-Comprehensive SEO audit framework analyzing technical SEO, content optimization, performance, structured data, mobile responsiveness, and site architecture. Supports both codebase analysis and live site validation.
+SEO and AI-discoverability audit. Starts from the problem (launch, traffic or indexing drop, migration, general hygiene, AI visibility), checks the code and the live site, and labels each finding with its evidence level so unproven tactics aren't presented as ranking factors.
 
-## What It Does
+## Modules
 
-Systematic SEO review across all critical ranking factors:
+| Module | Covers |
+|--------|--------|
+| `method.md` | Problem statement, what an audit can and can't see, live-check recipes, measuring after fixes |
+| `crawl-index.md` | robots, indexing directives, canonicals, status codes and redirects, sitemaps, rendering, internal links, pagination, duplicates, hreflang |
+| `on-page.md` | Titles, descriptions, headings, content and search intent, URLs, links, images |
+| `structured-data.md` | JSON-LD, rich-result eligibility, validation |
+| `page-experience.md` | Core Web Vitals, mobile-first indexing, interstitials, HTTPS |
+| `ai-discoverability.md` | AI crawler access by purpose, extractable content, evidence-backed content signals, entities, measurement |
+| `frameworks.md` | Where each setting lives in Next.js, Nuxt, Astro, SvelteKit, Remix, Gatsby, WordPress and plain SPAs |
 
-- **Technical SEO** - Meta tags, canonical URLs, redirects, robots.txt, sitemap.xml
-- **Content Optimization** - Headings, keywords, readability, duplicate content
-- **Performance** - Core Web Vitals, page speed, image optimization, caching
-- **Structured Data** - Schema.org markup, JSON-LD, rich snippets
-- **Mobile Responsiveness** - Viewport, touch targets, mobile-first design
-- **Crawlability** - Indexing issues, crawl budget, URL structure
-- **Accessibility** - Alt text, semantic HTML, ARIA labels
-- **Site Architecture** - Internal linking, sitemap structure, navigation
+## How it works
 
-## When to Use
+1. Establishes the situation and which pages matter.
+2. Detects the stack and rendering mode (server, static or client-rendered).
+3. Runs a Full, Quick, AI-visibility or Custom scope.
+4. Fetches robots.txt, sitemap, headers, redirects and raw HTML when a URL is available; otherwise it is marked code-only.
+5. Reports findings by impact and evidence level, with a "Verify" step for each and a plan for measuring afterwards.
 
-- Launching new website or major redesign
-- SEO performance declining
-- Low search visibility
-- Pre-deployment SEO validation
-- Competitive SEO analysis
-- Framework migration (CSR → SSR)
+## Evidence levels
 
-## Framework Support
+- **Documented**: stated in the search engine's or AI vendor's own documentation.
+- **Research-backed**: supported by published research; may not generalise.
+- **Practitioner**: common practice, unproven or contested.
 
-Optimized detection and recommendations for:
-- **Next.js** - App Router metadata, generateMetadata(), sitemap.ts, robots.ts
-- **Nuxt** - useHead(), useSeoMeta(), nuxt.config.ts
-- **Gatsby** - gatsby-plugin-react-helmet, gatsby-config.js
-- **Astro** - Built-in SEO support
-- SSR/SSG vs CSR detection
+## Principles
 
-## Approach
+- Impact follows what a problem blocks, weighted by the importance of the pages affected.
+- No promises about ranking, traffic or AI citations.
+- AI crawler rules are reported by purpose (training, search, user fetch); allowing or blocking is the owner's decision.
+- Titles and descriptions are audited here and written with `copywrite`.
 
-1. **Detect environment** - Identify framework and rendering strategy
-2. **Discover audit modules** - Map relevant SEO checks
-3. **Determine scope** - Full audit, quick scan, or custom selection
-4. **Optional live validation** - WebFetch for actual rendered output
-5. **Execute reviews** - Codebase + optional live site checks
-6. **Report findings** - Impact-based (Critical → Info) with fixes
+## Related
 
-## Output Format
-
-```
-**[IMPACT] SEO Issue**
-- Category: [technical/schema/perf/content/arch/mobile/a11y/crawl]
-- Location: `file:line` or [URL]
-- Issue: [specific problem]
-- Impact: [ranking/crawl/UX effect]
-- Evidence: [code or live example]
-- Fix: [implementation steps + code]
-- Reference: [Google/Schema.org/Web.dev documentation]
-```
-
-## Impact Ratings
-
-- **Critical** - Blocks crawlers, missing core meta, broken sitemap, severe performance
-- **High** - Suboptimal meta tags, missing schema, poor headings, slow loads
-- **Medium** - Missing alt text, weak internal linking, minor performance issues
-- **Low** - Minor optimizations, redundant tags
-- **Info** - Best practices, enhancement opportunities
-
-## Example Usage
-
-```bash
-/seo-audit
-```
-
-Options:
-1. Full Audit (all SEO checks)
-2. Quick Scan (technical + schema + performance)
-3. Custom (select specific audit areas)
-
-Optional: Provide live URL for dual-mode validation
-
-## Key Checks
-
-### Technical SEO
-- Title tags (50-60 chars, unique per page)
-- Meta descriptions (150-160 chars)
-- Canonical URLs (prevent duplicate content)
-- Open Graph / Twitter Cards
-- robots.txt configuration
-- XML sitemap generation
-
-### Structured Data
-- JSON-LD Schema.org markup
-- Article, Product, Recipe, Event schemas
-- Breadcrumb navigation
-- Organization/Person schema
-- Rich snippet eligibility
-
-### Performance
-- Largest Contentful Paint (LCP < 2.5s)
-- First Input Delay (FID < 100ms)
-- Cumulative Layout Shift (CLS < 0.1)
-- Image optimization (WebP, lazy loading)
-- Minification, compression
-
-### Content
-- H1-H6 heading hierarchy
-- Keyword optimization (not stuffing)
-- Content length and depth
-- Duplicate content detection
-- Readability scores
-
-## Deliverables
-
-- Executive summary with SEO score
-- Prioritized findings (Critical → Info)
-- Quick wins (easy, high-impact fixes)
-- Roadmap (Priority 1/2/3 with effort estimates)
-- Framework-specific implementation guidance
-
-## For Employers
-
-Demonstrates:
-- Full-stack SEO understanding (technical + content)
-- Framework-specific optimization knowledge
-- Performance optimization expertise (Core Web Vitals)
-- Structured data implementation (Schema.org)
-- Business impact awareness (SEO → traffic → revenue)
+`copywrite` (`seo-metadata.md`) | `perf-check` | `accessibility` | `security-audit`
