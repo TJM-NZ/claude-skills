@@ -147,7 +147,8 @@ If a CSS `background-image` conveys meaningful information (not decorative), it 
 
 - Video must have captions (WCAG 1.2.2, AA)
 - Audio-only content must have a transcript (WCAG 1.2.1, A)
-- Pre-recorded video with speech must have audio descriptions or a text alternative (WCAG 1.2.3, A)
+- Pre-recorded video must have a text alternative or audio description (WCAG 1.2.3, A) and, at AA, an audio description track where visual information isn't conveyed in the soundtrack (WCAG 1.2.5, AA)
+- Live captions for live audio in synchronised media (WCAG 1.2.4, AA)
 - Autoplay with sound is not allowed without a mechanism to stop/pause it (WCAG 1.4.2, A)
 
 ```bash

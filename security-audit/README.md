@@ -1,106 +1,38 @@
 # Security Audit
 
-Comprehensive security audit framework detecting vulnerabilities across authentication, injection attacks, cryptography, APIs, infrastructure, web security, data protection, and dependencies.
+Defensive security review of a codebase you own or are authorised to assess. It maps the attack surface, traces untrusted input to dangerous operations, and reports findings with severity, confidence and a concrete fix. It does not write exploits or probe live systems.
 
-## What It Does
+## Modules
 
-Systematic security review covering:
+| Module | Covers |
+|--------|--------|
+| `method.md` | Attack-surface mapping, source-to-sink tracing, severity model, standards mapping, tooling, redaction |
+| `authn-authz.md` | Missing auth, object-level and function-level access, mass assignment, tenant isolation, sessions, passwords, tokens, OAuth, reset flows |
+| `input-injection.md` | SQL/NoSQL/command/template/XML injection, XSS, path traversal, uploads, SSRF, open redirect, deserialisation |
+| `web-api.md` | CSRF, CORS, security headers and CSP, cookies, rate limiting, data exposure, webhooks, GraphQL |
+| `crypto-secrets.md` | Algorithms, keys, TLS, randomness, hardcoded and committed secrets, personal data |
+| `data-stores.md` | Database privileges, row-level security, exposure, default credentials, backups |
+| `infra.md` | Containers, network exposure, cloud config, CI/CD pipelines, host hardening |
+| `business-logic.md` | Races, tampering, workflow bypass, replay, abuse limits |
+| `ai-apps.md` | Prompt injection, excessive agency, output handling, retrieval authorisation, data leakage |
 
-- **Authentication & Authorization** - Session management, password policies, MFA, OAuth, JWT, RBAC
-- **Injection Attacks** - SQL injection, XSS, command injection, LDAP, XXE
-- **Cryptography** - Algorithm selection, key management, TLS/SSL, password hashing
-- **API Security** - Rate limiting, input validation, CORS, authentication
-- **Database Security** - Prepared statements, least privilege, encryption at rest
-- **Infrastructure** - Secrets management, container security, network config
-- **Web Application Security** - CSRF, clickjacking, cookie security, CSP
-- **Data Protection** - PII handling, encryption, data retention, GDPR compliance
-- **Code Security** - Unsafe deserialization, path traversal, race conditions
-- **Dependency Security** - Vulnerable packages, supply chain risks
-- **OS/Server Security** - File permissions, process isolation, updates
+Dependencies are handled by `dep-audit`.
 
-## When to Use
+## How it works
 
-- Pre-deployment security review
-- Compliance requirements (SOC2, GDPR, PCI-DSS)
-- Post-incident security assessment
-- Regular security posture checks
-- Third-party integration review
-- Open source project security validation
+1. **Context:** what the system is, who uses it, exposure, data sensitivity.
+2. **Attack-surface map:** entry points, trust boundaries, assets, and a route table of authentication and authorisation per route.
+3. **Scope:** Full, Quick (auth, injection, web/API, crypto and secrets) or Targeted.
+4. **Trace:** untrusted source to dangerous sink, checking every hop for a real mitigation before reporting.
+5. **Report:** severity from impact, likelihood and exposure; confidence of Confirmed, Likely or Possible.
 
-## Approach
+## Principles
 
-1. **Detect environment** - Identify frameworks, languages, dependencies
-2. **Discover audit modules** - Map relevant security domains
-3. **Determine scope** - Full audit, quick scan, or custom selection
-4. **Load reference frameworks** - Read security best practices per domain
-5. **Execute security review** - Search for vulnerabilities systematically
-6. **Report findings** - Severity-based (Critical → Info) with CVE references
+- **Secrets are redacted** in reports. A secret found in history is treated as compromised: rotate first.
+- **Standards are cited with their edition.** CWE IDs plus OWASP Top 10 (the 2025 edition reordered the 2021 list; verify at owasp.org/Top10).
+- Attack scenarios are described in prose; verification is suggested only for test environments.
+- Possible-confidence items go under "Needs verification", not in the main findings.
 
-## Output Format
+## Related
 
-```
-**[SEVERITY] Vulnerability Title**
-- Category: [auth/injection/crypto/api/db/infra/web/data/code/deps/os]
-- Location: `file:line`
-- Risk: [exploitation scenario]
-- Evidence: [vulnerable code]
-- Impact: [data breach/RCE/privilege escalation/data loss]
-- Fix: [secure implementation]
-- Reference: [OWASP/CVE/CWE link]
-```
-
-## Severity Ratings
-
-- **Critical** - Remote code execution, SQL injection, auth bypass, exposed secrets
-- **High** - XSS, CSRF, insecure crypto, privilege escalation, sensitive data exposure
-- **Medium** - Weak session management, missing rate limits, verbose errors, outdated deps
-- **Low** - Missing security headers, weak password policy, incomplete logging
-- **Info** - Security best practices, defense-in-depth recommendations
-
-## Example Usage
-
-```bash
-/security-audit
-```
-
-Options:
-1. Full Security Audit (all domains)
-2. Quick Scan (auth + injection + crypto + API)
-3. Compliance Focus (OWASP Top 10, GDPR, PCI-DSS)
-4. Custom (user selects specific security domains)
-
-## Key Checks
-
-### Authentication
-- Password policies, secure storage (bcrypt/Argon2)
-- Session fixation, token expiration
-- OAuth/SAML implementation flaws
-- MFA enforcement
-
-### Injection
-- SQL injection via ORM misuse
-- XSS in user-generated content
-- Command injection in system calls
-- Template injection
-
-### Cryptography
-- Weak algorithms (MD5, SHA1, DES)
-- Hardcoded secrets in code
-- Insecure random number generation
-- Missing TLS/certificate validation
-
-### API Security
-- Missing authentication/authorization
-- No rate limiting (DoS risk)
-- CORS misconfiguration
-- Excessive data exposure
-
-## For Employers
-
-Demonstrates:
-- Security-first development mindset
-- Knowledge of OWASP Top 10 and common CVEs
-- Understanding of compliance requirements
-- Ability to identify vulnerabilities before exploitation
-- Systematic approach to security posture assessment
-- Awareness of supply chain and infrastructure security
+`dep-audit` | `technical-review` | `resilience` | `data-validation` | `accessibility`

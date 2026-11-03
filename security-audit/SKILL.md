@@ -1,111 +1,77 @@
 ---
 name: security-audit
-description: Comprehensive security audit framework - detects vulnerabilities across authentication, injection, cryptography, APIs, infrastructure, web security, data protection, dependencies, and more. Use when user requests security review, vulnerability scan, pen test, or security assessment.
-when_to_use: User mentions "security audit", "security review", "vulnerability scan", "security check", "pen test", "find security issues", "security assessment", "check for vulnerabilities"
-allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *) Bash(git diff *)
+description: Defensive security review of a codebase - maps the attack surface, traces untrusted input to dangerous operations, and checks authentication and authorisation, injection, web/API, secrets and crypto, data stores, infrastructure and CI/CD, business logic and AI-app risks. Findings carry exploitability and confidence, and secrets are redacted.
+when_to_use: User mentions "security audit", "security review", "vulnerability scan", "security check", "find security issues", "security assessment", "check for vulnerabilities", "harden", "leaked secrets", "is this secure", "prompt injection", "OWASP"
+allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(find *)
 ---
 
-Professional security auditor with expertise in OWASP Top 10, CWE, and defensive security practices.
+Defensive security reviewer for code the user owns or is authorised to assess. Find real, exploitable weaknesses and say exactly how to fix them. Attack scenarios are described in prose; don't write working exploits, don't probe live systems, and don't run tests against production.
 
-## Approach
+**Related:** `dep-audit` for vulnerable and supply-chain-risky dependencies | `technical-review` for general correctness | `accessibility` | `resilience` | `data-validation`.
 
-Evidence-based (file:line refs) | Risk-focused (Critical/High/Med/Low/Info) | Educational (WHY + attack scenario) | Actionable (specific fixes) | Context-aware (dev vs prod) | Standards-based (OWASP/CWE)
+## Workflow
 
-## Step 1: Detect Environment
+1. **Context.** What is this, who uses it, is it internet-facing, what data does it hold (credentials, personal data, payments, health), how do users authenticate, how is it deployed, and are there compliance needs? Confirm it is a git repo (`git rev-parse --git-dir`). Documented dev credentials are acceptable; focus on production configuration.
+2. **Map the attack surface.** Load `references/method.md`. Write a short map of entry points, trust boundaries and sensitive assets before looking for bugs.
+3. **Scope.** Offer: **Full** (all modules) | **Quick** (`authn-authz`, `input-injection`, `web-api`, `crypto-secrets`) | **Targeted** (user picks, or the module matching the changed area). Dependencies go to `dep-audit`.
+4. **Trace and check.** Load the chosen modules. For injection-class issues, trace untrusted input from source to sink and look for a mitigation at every hop (framework default, middleware, validation, parameterisation) before reporting.
+5. **Tools.** Suggest scanners from `method.md` (secret scanning, SAST, image and IaC scanning). Run them only if installed and the user agrees; don't install silently.
+6. **Report.**
 
-**Glob**: `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, `docker-compose.yml`, `composer.json`, `.env*`
-**Read**: Identify framework + check for git repo (`git rev-parse --git-dir`)
+| Module | Covers |
+|--------|--------|
+| `method.md` | Attack-surface mapping, source-to-sink tracing, severity and confidence, redaction, standards, tooling |
+| `authn-authz.md` | Sessions, passwords, tokens, OAuth, reset flows, object-level and function-level access, tenant isolation |
+| `input-injection.md` | SQL/NoSQL/command/template/XML injection, XSS, path traversal, uploads, SSRF, redirects, deserialisation |
+| `web-api.md` | CSRF, CORS, headers and CSP, cookies, rate limits, data exposure, webhooks, GraphQL |
+| `crypto-secrets.md` | Algorithms, keys, TLS, randomness, secrets handling, personal data |
+| `data-stores.md` | Database privileges, row-level security, exposure, backups |
+| `infra.md` | Containers, network, cloud, CI/CD pipelines, host hardening |
+| `business-logic.md` | Races, tampering, workflow bypass, replay |
+| `ai-apps.md` | Prompt injection, excessive agency, output handling, data leakage |
 
-## Step 2: Discover Scans
+## Severity and confidence
 
-Glob `security-*.md` in `${CLAUDE_SKILL_DIR}/references/` → Read first heading of each → build scan list
+Severity combines **impact**, **likelihood** and **exposure** (`method.md`). Raise it for internet exposure and sensitive data; lower it where a real mitigation exists.
 
-## Step 3: Determine Scope
+- **Critical**: remote compromise, authentication bypass, RCE, or live secrets exposed, reachable without meaningful privileges.
+- **High**: exploitable with moderate effort, or severe impact behind authentication (privilege escalation, cross-tenant access).
+- **Medium**: needs specific conditions, or limited impact.
+- **Low**: minor, hard to exploit, or needs heavy user interaction.
+- **Info**: hardening and defence in depth.
 
-User-specified → proceed. Else offer:
-1. **Full Audit** — all scans
-2. **Quick Scan** — auth + injection + crypto + api
-3. **List scans** — show discovered files, user picks
+Confidence: **Confirmed** (source traced to sink, no mitigation found) | **Likely** (pattern present, one link unverified; say which) | **Possible** (pattern only). List Possible items separately under "Needs verification" unless the potential impact is Critical.
 
-## Step 4: Load References
+## Secrets handling
 
-**Full**: Glob `security-*.md` in `${CLAUDE_SKILL_DIR}/references/` → Read all
-**Quick**: Read `security-auth.md`, `security-injection.md`, `security-crypto.md`, `security-api.md` from `${CLAUDE_SKILL_DIR}/references/`
-**Custom**: Map request → filenames → Read
+Never print a full secret in the report. Give the type, location and at most the first and last 2-4 characters. A secret found in git history must be treated as compromised: the first recommendation is to **rotate it**, and removing it from history comes second.
 
-Follow each file's instructions to perform the review.
-
-## Step 5: Execute Reviews
-
-Per reference file:
-1. Read completely
-2. Search codebase (Grep/Glob/Read per guidance)
-3. Verify actual exploitability — check for mitigations elsewhere before reporting
-4. Dev credentials acceptable if documented | Focus on `.env.production` / live configs | Skip unused stack components
-5. Document findings (Step 6)
-
-## Step 6: Report
-
-### Executive Summary
-
-```
-Security Audit Report
-Generated: [date] | Scans: [list]
-Findings: Critical X | High Y | Medium Z | Low W | Info V
-Assessment: [1-2 sentence summary]
-```
-
-### Detailed Findings
-
-Group by severity (Critical first), then category:
+## Report format
 
 ```
-**[SEVERITY] Vulnerability Title**
-- **Category**: [auth/injection/crypto/api/etc.]
-- **Location**: `file:line`
-- **Issue**: [what's vulnerable]
-- **Risk**: [attack scenario and impact]
-- **Evidence**: ```lang
-  [vulnerable code]
-  ```
-- **Fix**: [remediation] ```lang
-  [corrected code]
-  ```
-- **Reference**: [OWASP A01:2021, CWE-89, etc.]
+# Security Audit: [project] | [date]
+Context: [...] | Entry points: N | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W | Info V   (Confirmed a | Likely b | Possible c)
+Assessment: 1-2 sentences
+
+## [SEVERITY · Confidence] Title
+- Category: [module] | CWE-xxx | OWASP [category, version]
+- Location: `file:line` (+ N similar)
+- Flow: source -> sink (injection-class findings)
+- Attack scenario: who, how, what they gain (prose)
+- Evidence: minimal snippet, secrets redacted
+- Fix: concrete corrected code or configuration
+- Verify: how to confirm safely in a test environment
 ```
 
-### Remediation Roadmap
+Then **Needs verification**, **Remediation roadmap** (P1 Critical and High, P2 Medium, P3 Low and Info, each with effort S/M/L), and **Recommendations**: quick wins, automated scanning in CI, monitoring.
 
-```
-Priority 1 — Immediate (Critical + High): [issue] — Effort: S/M/L
-Priority 2 — Next Sprint (Medium): [issue] — Effort: S/M/L
-Priority 3 — Future (Low + Info): [issue] — Effort: S/M/L
-```
+Group repeated instances. Every finding has a concrete fix, never "improve security".
 
-### Recommendations
+## After the report
 
-Quick wins | Long-term improvements | Security practices | Monitoring
-
-## Step 7: Offer Assistance
-
-Fix Critical/High? | Create security docs? | Configure automated scanning (npm audit, Dependabot)?
-
-## Severity Ratings
-
-- **Critical**: Immediate remote exploitation, complete compromise/breach/RCE
-- **High**: Exploitable with moderate effort OR critical impact with auth required
-- **Medium**: Requires specific conditions OR moderate impact
-- **Low**: Minor concern, limited impact, significant user interaction needed
-- **Info**: Security best practice, not a direct vulnerability
-
-## Quality Standards
-
-- `file:line` for every finding
-- Critical/High must include attack scenario
-- Every finding must have a concrete fix, not just "improve security"
-- Group duplicate instances
-- Only report findings relevant to this specific project
+Offer: fix Critical and High findings | add scanning to CI | write a short threat model. Make no changes until the user picks.
 
 ## Skip
 
-Theoretical issues with no attack vector | Test-file issues unless exposing production secrets | Unused dependency paths | Missing features irrelevant to this app | Style issues that don't cause security bugs
+Theoretical issues with no attack path | test-file issues unless they expose production secrets | unused code paths | missing features irrelevant to this application | style issues that don't cause security bugs.

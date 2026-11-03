@@ -1,5 +1,7 @@
 # Dependency Licenses
 
+> Commands that download and run third-party code (`npx <tool>`, `pip install <tool>`) need the user's go-ahead before running.
+
 License compliance is a legal obligation, not a best-practice. A GPL-licensed dependency in a commercial SaaS product can force source disclosure of the entire application. Most engineering teams don't check until a legal review surfaces the issue — at which point the fix is invasive.
 
 ## Detection Commands

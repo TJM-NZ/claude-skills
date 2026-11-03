@@ -30,7 +30,7 @@ Every focusable element must show a visible focus indicator. `outline: none` wit
 
 Acceptable approaches:
 - Browser default outline (good enough for AA)
-- Custom focus ring that meets 3:1 contrast ratio against adjacent colours (WCAG 2.4.11, AA in 2.2)
+- Custom focus ring that meets a 3:1 contrast ratio against adjacent colours (WCAG 1.4.11 Non-text Contrast, AA). Also make sure sticky UI doesn't hide the focused element (WCAG 2.4.11 Focus Not Obscured, AA in 2.2; see `a11y-pointer-layout.md`). Focus Appearance (2.4.13) is AAA.
 
 ```css
 /* Bad */

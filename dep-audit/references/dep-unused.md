@@ -1,5 +1,7 @@
 # Unused Dependencies
 
+> Commands that download and run third-party code (`npx <tool>`, `pip install <tool>`) need the user's go-ahead before running.
+
 Dead dependencies increase install time, bundle size, and attack surface. They also create noise — a future developer sees a package listed and assumes it's being used somewhere.
 
 ## Detection Commands

@@ -2,6 +2,22 @@
 
 Colour failures are the most common WCAG violation. Contrast checking requires knowing actual rendered colours — read Tailwind config / CSS variables / design tokens alongside component code.
 
+## Computing contrast
+
+Don't eyeball ratios: read the real colour values (theme config, CSS variables, design tokens) and compute them. Check every text role against every surface it appears on, in light and dark, including hover and focus states and text over images or gradients.
+
+```python
+def lum(h):
+    h = h.lstrip('#'); r, g, b = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+def ratio(a, b):
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+```
+
+Thresholds: 4.5:1 for normal text and 3:1 for large text (1.4.3, AA); 3:1 for UI component boundaries, icons that carry meaning and focus indicators (1.4.11 Non-text Contrast, AA). The grep patterns below use Tailwind-style class names as examples; for other stacks search the equivalent colour tokens or CSS properties.
+
 ## Grep Patterns
 
 ```bash

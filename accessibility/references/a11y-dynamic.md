@@ -158,6 +158,14 @@ Video with `autoplay` but no `muted` attribute will play with sound on load, whi
 
 WCAG 1.4.2 (A) — Audio Control
 
+### Time limits (WCAG 2.2.1, A)
+
+Session timeouts, auto-advancing carousels and expiring offers that the user cannot turn off, adjust (at least 10x) or extend. Warn before a session expires and give at least 20 seconds and a simple way to extend. Exceptions: real-time events and essential limits.
+
+```bash
+grep -rniE "setTimeout|session.*(timeout|expire)|idle|countdown|autoplay|autoPlay" --include="*.tsx" --include="*.jsx" --include="*.ts" | head -20
+```
+
 ## Anti-patterns
 
 - Adding a live region with content already in it (it won't be announced on page load — only on change)

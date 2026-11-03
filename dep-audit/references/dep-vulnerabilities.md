@@ -1,101 +1,87 @@
 # Dependency Vulnerabilities
 
-Known CVEs in dependencies are the highest-priority finding in any audit. A critical vulnerability in a transitive dependency can expose the entire application to remote code execution, data exfiltration, or denial of service with no change to your own code.
+Known advisories in the packages you depend on. A flaw in a transitive dependency can matter as much as one in code you wrote, but only if it is reachable. Triage by exploitation signals, not by CVSS alone.
 
-## Detection Commands
+## Detection
 
-Run the appropriate tool for the package manager detected:
+Use the tool for each package manager found. Output is trimmed here; use `--json` and read the whole result when a project is large.
 
 ```bash
-# Node.js / npm
+# Node.js (npm / yarn / pnpm)
 npm audit --json 2>/dev/null | head -200
-# or yarn
 yarn audit --json 2>/dev/null | head -200
-# or pnpm
 pnpm audit --json 2>/dev/null | head -200
 
-# Python (pip-audit, preferred over safety)
+# Python (pip-audit preferred; install only with the user's approval)
 pip-audit --format json 2>/dev/null | head -200
-# fallback
-pip install pip-audit 2>/dev/null && pip-audit
-
-# Python (safety, alternative)
-safety check --json 2>/dev/null | head -200
 
 # Rust
 cargo audit --json 2>/dev/null | head -200
 
-# Ruby
+# Ruby (bundler-audit refreshes its advisory database over the network)
 bundle-audit check --update 2>/dev/null | head -100
 
-# Go
+# Go (reports only vulnerabilities in code paths actually called)
 govulncheck ./... 2>/dev/null | head -100
 ```
 
-## Severity Levels (CVSS-based)
+Advisory data comes from the ecosystem's database (GitHub Advisory Database, OSV, RustSec, Go vulndb). Run it against the lockfile so the installed versions are what is tested.
 
-| Severity | CVSS | Action |
-|----------|------|--------|
-| Critical | 9.0–10.0 | Fix immediately — block deployment |
-| High | 7.0–8.9 | Fix within 24–48 hours |
-| Medium | 4.0–6.9 | Fix within sprint |
-| Low | 0.1–3.9 | Schedule for next maintenance window |
+## Triage
 
-## Triage: Direct vs Transitive
+For each advisory, collect:
 
-A vulnerability in a **direct** dependency (listed in `package.json` / `pyproject.toml`) is your team's responsibility to fix.
+| Item | Where |
+|------|-------|
+| Package, installed version, fixed version | scanner output |
+| What it enables (RCE, injection, ReDoS, DoS, info leak) | advisory text |
+| Direct or transitive, and the path | `npm ls <pkg>`, `pip show <pkg>` (Required-by), `cargo tree -i <pkg>`, `go mod why` |
+| Runtime or build/dev-only | which dependency group it belongs to |
+| **Reachability** | does the application call the affected function or feature, with input an attacker controls? |
+| **Known exploited** | is the CVE in the CISA Known Exploited Vulnerabilities catalogue (cisa.gov, KEV)? |
+| **Exploit likelihood** | EPSS score for the CVE (first.org/epss) |
+| CVSS | severity from the advisory |
 
-A vulnerability in a **transitive** dependency (a dependency of a dependency) may require:
-- Upgrading the direct dependency that pulls in the transitive one
-- Using an override / resolution to force a specific version
-- Checking whether your code actually triggers the vulnerable code path
+How the signals combine (a synthesis of current practice, not a standard):
+
+1. **Known exploited, or reachable in production with exposed input and high impact:** act first.
+2. Order the remaining reachable items by EPSS, then CVSS. Published EPSS cut-offs in articles (for example 10% as elevated, 50% as urgent) are individual suggestions; set your own.
+3. **Build-time or dev-only, or provably unreachable:** Low, but record it.
+4. KEV presence alone can overstate risk for a particular deployment (the vulnerable component may not be present), and KEV lags behind new exploits, so don't treat absence from KEV as safe.
+
+Reachability is a judgement from reading the code. If you can't establish it, say "reachability unknown" and rate on the other signals. Go's `govulncheck` is reachability-aware by design; for other ecosystems, read the advisory for the affected function and search for its use.
+
+## Direct vs transitive
+
+- **Direct** dependencies are the team's responsibility: upgrade or replace.
+- **Transitive:** upgrade the direct dependency that pulls it in; or force a patched version with an override or resolution (`overrides` in npm, `resolutions` in yarn/pnpm, constraints in pip/Poetry, `[patch]` in Cargo) and test; or confirm the vulnerable path is not exercised.
+
+## Applying fixes
 
 ```bash
-# Find which direct dependency pulls in the vulnerable package
-npm ls <vulnerable-package> 2>/dev/null
-pip show <package> 2>/dev/null | grep "Required-by"
+npm audit fix --dry-run      # preview non-breaking fixes
+npm audit fix                # apply them (only when asked)
+npm audit fix --force        # allows semver-major changes; review carefully
 ```
 
-## Interpreting npm audit output
+Make fixes one at a time or in related groups, run the tests after each, and read changelogs for major bumps.
 
-```bash
-# Summary only
-npm audit 2>/dev/null | tail -20
+## When no fix is available
 
-# Fix what can be fixed automatically
-npm audit fix 2>/dev/null
+1. Check whether the vulnerable code path is reachable here.
+2. Apply the advisory's workaround if there is one (configuration flag, input limit, disabling a feature).
+3. Replace the dependency.
+4. Accept the risk with a written reason, an owner and a recheck date, in the repo (for example `SECURITY.md`), not silently.
 
-# Show what breaking-change fixes are available
-npm audit fix --dry-run 2>/dev/null
-```
+## Reading severity
 
-Key fields to report:
-- **Package name** — what is vulnerable
-- **Severity** — critical/high/medium/low
-- **Vulnerability** — what the CVE is (e.g., ReDoS, prototype pollution, SSRF)
-- **Via** — the chain from your direct dependency to the vulnerable package
-- **Fix available** — yes (automatic), yes (semver-major), no
-
-## When a fix isn't available
-
-If no patched version exists:
-1. Check if the vulnerable code path is actually reachable in this application (e.g., a server-side vuln in a client-only package)
-2. Apply a workaround if the advisory describes one
-3. Replace the dependency with an alternative
-4. Accept the risk with a documented rationale and a date to recheck
-
-Document accepted risks with a comment in the package file or a `SECURITY.md` note — not silently.
+CVSS bands: Critical 9.0-10.0, High 7.0-8.9, Medium 4.0-6.9, Low 0.1-3.9. They describe impact if exploited, not likelihood, and scores vary between sources. Use them as one input.
 
 ## Automation
 
-Vulnerabilities should be caught in CI, not only in manual audits:
+Audits go stale. Recommend continuous coverage:
 
-- **GitHub Dependabot** — auto-PRs for vulnerable dependencies; enable in repo settings → Security → Dependabot alerts
-- **Snyk** — more detailed than `npm audit`; integrates with CI pipelines
-- `npm audit` in CI: add `npm audit --audit-level=high` to CI — fails the build if high or critical vulns are detected
-
-```yaml
-# Example: GitHub Actions step
-- name: Audit dependencies
-  run: npm audit --audit-level=high
-```
+- An update bot (Dependabot or Renovate) with grouped, scheduled pull requests and security updates enabled.
+- A CI step that fails on new high-severity findings (`npm audit --audit-level=high`, `pip-audit`, `cargo audit`, `govulncheck`).
+- Alerts in the repository host's security settings.
+- An SBOM (CycloneDX or SPDX) generated on release, so affected builds can be identified when a new CVE appears.

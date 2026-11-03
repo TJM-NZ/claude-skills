@@ -1,97 +1,69 @@
 ---
 name: dep-audit
-description: Dependency audit — CVE vulnerabilities, outdated packages and EOL runtimes, unused dead dependencies, and license compliance risks. Supports Node.js, Python, Rust, Ruby, Go.
-when_to_use: User mentions "dependency audit", "dep audit", "outdated packages", "npm audit", "vulnerable dependencies", "unused dependencies", "license compliance", "dependency vulnerabilities", "depcheck", "dependencies out of date", "dependency health"
-allowed-tools: Read Glob Grep Bash
+description: Dependency audit - known vulnerabilities prioritised by exploitation signals and reachability, outdated and end-of-life packages and runtimes, unused dependencies, licence risks, and supply-chain hygiene (lockfiles, install scripts, dependency confusion, pinned CI actions). Supports Node.js, Python, Rust, Ruby and Go.
+when_to_use: User mentions "dependency audit", "dep audit", "outdated packages", "npm audit", "vulnerable dependencies", "unused dependencies", "license compliance", "dependency health", "supply chain", "lockfile", "typosquatting", "Dependabot", "Renovate", "SBOM", "EOL runtime"
+allowed-tools: Read Glob Grep Bash(ls *) Bash(find *) Bash(git ls-files *) Bash(git log *) Bash(node --version) Bash(python3 --version) Bash(cargo --version) Bash(ruby --version) Bash(go version) Bash(npm audit *) Bash(npm outdated *) Bash(npm ls *) Bash(npm view *) Bash(npm info *) Bash(pip list *) Bash(pip show *) Bash(pip-audit *) Bash(cargo audit *) Bash(cargo outdated *) Bash(bundle outdated *) Bash(govulncheck *) Bash(go list *) Bash(curl -s https://endoflife.date/*)
 ---
 
-Audit-only skill. Runs package-manager-specific tools to surface vulnerabilities, outdated versions, dead dependencies, and license risks. Produces a prioritized report with specific remediation steps.
+Dependency auditor. Surface what could hurt the project through the packages it uses, ranked by the likelihood and impact of real harm. **Audit only**: report and recommend, and change nothing unless asked.
 
-**Related:** `security-audit` for application-level security (injection, auth, crypto) | `resilience` for dependency failure handling (timeouts, circuit breakers).
+**Related:** `security-audit` for application-level vulnerabilities | `resilience` for handling dependency failures at runtime | `refactor` for removing dead code.
 
----
+**Running tools:** the allowed commands read local files and query advisory data. Anything that downloads and runs third-party code (`npx <tool>`, `pip install <tool>`) needs the user's go-ahead. If a tool isn't installed, say so and give the install command rather than running it.
 
-## Step 1: Detect package manager and runtime
+## Workflow
 
-```bash
-# Identify package managers
-ls package.json package-lock.json yarn.lock pnpm-lock.yaml bun.lockb pyproject.toml requirements.txt Cargo.toml Gemfile go.mod 2>/dev/null
+1. **Detect.** Identify package managers from manifests and lockfiles (`package.json`, `pnpm-lock.yaml`, `yarn.lock`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `Gemfile`, `go.mod`), monorepo workspaces, runtime versions, direct dependency counts, and whether an update bot (Dependabot, Renovate) and CI auditing exist. Note whether lockfiles are committed.
+2. **Scope.** Offer **Full** | **Quick** (vulnerabilities, outdated and EOL, supply-chain basics; the default) | **Vulnerabilities** | **Outdated and EOL** | **Unused** | **Licences** | **Supply chain**.
+3. **Load references** for the chosen scope:
 
-# Runtime versions
-node --version 2>/dev/null
-python --version 2>/dev/null || python3 --version 2>/dev/null
-cargo --version 2>/dev/null
-ruby --version 2>/dev/null
-go version 2>/dev/null
+| Module | Covers |
+|--------|--------|
+| `dep-vulnerabilities.md` | Advisory scanning, triage by exploitation signals and reachability, fixes, accepted risks |
+| `dep-outdated.md` | Version staleness, EOL runtimes and frameworks, upgrade strategy |
+| `dep-unused.md` | Dead dependencies, false positives, removal process |
+| `dep-licenses.md` | Licence classification, copyleft risk, CI enforcement |
+| `dep-supply-chain.md` | Lockfiles, install scripts, dependency confusion, typosquatting, provenance, CI actions |
 
-# Dependency count
-cat package.json 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print('deps:', len(d.get('dependencies',{})), '| devDeps:', len(d.get('devDependencies',{})))" 2>/dev/null
-pip list 2>/dev/null | wc -l
+4. **Run the detection commands** for every package manager found. For each tool that isn't available, record it as **not run**.
+5. **Triage and report.**
+
+## Prioritisation
+
+CVSS alone ranks by technical severity, not by whether anyone will exploit the flaw against you. Combine signals (details in `dep-vulnerabilities.md`):
+
+| Signal | Answers |
+|--------|---------|
+| Listed in CISA's Known Exploited Vulnerabilities catalogue | Is it being exploited now? |
+| Reachability and exposure | Does this code actually run in production, with attacker-controlled input? |
+| EPSS score | How likely is exploitation in the next 30 days? |
+| CVSS severity | How bad is it if exploited? |
+
+- **Urgent**: known exploited, or reachable in production with exposed input and high or critical impact. **Flag immediately; don't bury it in a summary.**
+- **High**: reachable vulnerabilities with high CVSS or elevated EPSS; EOL runtime or framework in production; confirmed supply-chain risk (a malicious or hijacked package).
+- **Medium**: moderate severity or limited reachability; one major version behind on an actively patched framework; missing lockfile.
+- **Low**: build-time or dev-only dependencies; unreachable code; minor staleness; small unused development dependencies.
+
+Always say which signals you checked and which were unavailable.
+
+## Report
+
+```
+# Dependency Audit: [project] | [date]
+Managers: [...] | Runtimes: [...] | Direct deps: N | Scope: [...]
+Tools run: [...] | Not run: [...]
+Findings: Urgent X | High Y | Medium Z | Low W
 ```
 
-## Step 2: Determine scope
+Per area, as applicable:
+- **Vulnerabilities:** package, installed version, advisory ID, what it enables, direct or transitive (with the path), reachable or not, fix (target version or workaround).
+- **Outdated/EOL:** installed vs latest, whether the gap crosses a major version, EOL status with the source and date checked.
+- **Unused:** confirmed (high confidence) separate from possible false positives (dynamic requires, peer dependencies, config-file plugins).
+- **Licences:** distribution summary and flagged packages (strong copyleft, no licence, non-commercial terms).
+- **Supply chain:** lockfile state, install scripts, risky sources, CI pins.
 
-Ask in one message:
+End with a **suggested order of work**, an **accepted-risk list** for anything knowingly deferred (with a recheck date), and the **automation to add**: an update bot with grouped PRs, CI vulnerability scanning, a licence allowlist, and lockfile enforcement.
 
-**What should I audit?**
+## Skip
 
-- **A) Full audit** — vulnerabilities, outdated packages, unused deps, and license risks
-- **B) Vulnerabilities only** — CVEs and security patches
-- **C) Outdated packages** — version staleness and EOL runtimes
-- **D) Unused dependencies** — dead packages that can be removed
-- **E) License compliance** — copyleft and commercial-use risk
-- **F) Custom** — describe scope
-
-Quick scan (default if unspecified): vulnerabilities + outdated.
-
----
-
-## Step 3: Load reference files
-
-```
-dep-audit/references/dep-vulnerabilities.md  — CVE detection, severity triage, fix strategies
-dep-audit/references/dep-outdated.md         — Version staleness, EOL runtimes, upgrade strategy
-dep-audit/references/dep-unused.md           — Dead dependencies, depcheck/knip, removal process
-dep-audit/references/dep-licenses.md         — License classification, copyleft risk, CI enforcement
-```
-
-Load all four for a full audit. For scoped runs, load only the relevant reference(s).
-
----
-
-## Step 4: Execute
-
-Run the detection commands from each loaded reference. For multi-language projects, run commands for every package manager detected.
-
-Report per-area findings:
-
-### Vulnerabilities
-
-For each CVE found: package name, severity (Critical/High/Medium/Low), what it enables (e.g., "arbitrary code execution via crafted input"), whether it's in a direct or transitive dependency, and the fix (upgrade target or workaround).
-
-Stop and flag immediately if any Critical severity CVE is found — do not bury it in a summary.
-
-### Outdated packages
-
-Flag: 2+ major versions behind, EOL runtimes, deprecated packages. Include the installed version, latest version, and whether the gap crosses a major version boundary.
-
-### Unused dependencies
-
-List packages confirmed unused (high confidence) separately from packages that may be false positives (dynamic requires, peer deps, config-file plugins). Do not recommend removing a package without noting the false-positive risk.
-
-### Licenses
-
-Flag GPL/AGPL, no-license, and CC BY-NC packages immediately. Summarize the license distribution (e.g., "94% MIT/Apache, 3 packages unlicensed, 1 LGPL").
-
----
-
-## Step 5: Report
-
-Structure findings by priority:
-
-**Critical** — CVEs with CVSS ≥ 9.0 | GPL/AGPL in commercial product | No-license packages in use
-**High** — CVEs with CVSS 7.0–8.9 | EOL runtime | 2+ major versions behind on security-sensitive packages
-**Medium** — CVEs with CVSS 4.0–6.9 | 1 major version behind on active frameworks | Significant unused dependency count
-**Low** — Patch/minor version staleness | Minor license attribution gaps | Small unused dev deps
-
-End with: suggested priority order for remediation, and which findings should be automated in CI (vulnerability scanning + license allowlist enforcement are the two that give continuous protection).
+Dev-only tooling findings unless they affect the build pipeline's security | vulnerabilities in code paths the project demonstrably never reaches (list them as accepted, don't ignore silently) | cosmetic version churn.

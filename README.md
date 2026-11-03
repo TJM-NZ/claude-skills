@@ -42,8 +42,8 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `security-audit` | OWASP Top 10 — injection, auth, crypto, API, infra, dependencies |
-| `accessibility` | WCAG 2.2 AA audit — semantics, keyboard, contrast, forms, images, dynamic content (6 modular sub-references) |
+| `security-audit` | Defensive review from an attack-surface map — authn/authz, injection, web/API, secrets and crypto, data stores, infra and CI/CD, business logic, AI-app risks; confidence-rated, secrets redacted |
+| `accessibility` | WCAG 2.2 AA audit — semantics, keyboard, contrast, forms and authentication, media, dynamic content, target size and reflow; includes a browser/manual testing method |
 
 ### SEO & Discoverability
 
@@ -82,7 +82,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `dep-audit` | Dependency audit — CVE vulnerabilities, outdated packages and EOL runtimes, unused deps, license compliance |
+| `dep-audit` | Dependency audit — vulnerabilities ranked by known exploitation and reachability, outdated/EOL (checked live), unused deps, licences, supply-chain hygiene |
 
 ---
 
@@ -151,7 +151,7 @@ ln -s ~/claude-skills/social-audit social-audit
 /observability        # Audit logging, error tracking, metrics
 /resilience           # Audit retry logic, timeouts, graceful degradation
 /testing              # Audit test quality or write missing tests
-/security-audit       # OWASP security review
+/security-audit       # Attack-surface-based security review
 /accessibility        # WCAG 2.2 AA accessibility audit
 /seo-audit            # SEO + AI discoverability audit
 /copywrite            # Write copy for any touchpoint

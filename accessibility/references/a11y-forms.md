@@ -167,6 +167,26 @@ WCAG 3.3.1 (A) — Error Identification
 
 WCAG 4.1.2 (AA) — Name, Role, Value
 
+### Redundant entry (WCAG 3.3.7, A, new in 2.2)
+
+Information the user has already entered in the same process (billing and shipping address, repeated email) is auto-populated or available to select, except where re-entry is essential (confirming a new password) or for security.
+
+### Accessible authentication (WCAG 3.3.8, AA, new in 2.2)
+
+Logging in must not depend on a cognitive function test, such as remembering a password, transcribing characters or solving a puzzle, unless there is an alternative or a mechanism that helps.
+- Allow paste in password and code fields; don't block password managers.
+- Use correct `autocomplete` values (`username`, `current-password`, `new-password`, `one-time-code`).
+- Offer passkeys, email or SMS links, or device-based sign-in as alternatives.
+- CAPTCHAs that require puzzles or transcription need a non-cognitive alternative.
+
+```bash
+grep -rniE "onPaste *=.*preventDefault|onpaste *= *[\"']return false|autocomplete *= *[\"']off[\"']" --include="*.tsx" --include="*.jsx" --include="*.html" --include="*.vue" | head
+```
+
+### Consistent help (WCAG 3.2.6, A, new in 2.2)
+
+If help mechanisms (contact details, chat, support link, FAQ, self-help option) appear on multiple pages, they appear in the same relative order and place each time.
+
 ## Anti-patterns
 
 - `placeholder` as the only label (disappears on type; inaccessible)
