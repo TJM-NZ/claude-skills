@@ -1,46 +1,30 @@
 # Design
 
-Design system and component architecture guidance for building consistent, accessible, and maintainable UI components.
+Designs a page, section or component: layout, states, responsive behaviour and motion. Starts from the screen's job, proposes two substantively different visual directions, refines the chosen one, and builds only after approval.
 
-## What It Does
+## What it covers
 
-Provides systematic design guidance for:
+| Reference | Covers |
+|-----------|--------|
+| `principles.md` | Hierarchy, layout, type, colour, surfaces, identity from the product's domain, questioning defaults |
+| `states.md` | Empty, loading, error, overflow and other content states; interactive states; responsive; accessibility; dark mode |
+| `motion.md` | Microinteractions and motion: purposes, timing, easing, performance, reduced motion |
 
-- **Component Architecture** - Atomic design, composition patterns, prop APIs
-- **Design Tokens** - Color, typography, spacing, sizing systems
-- **Accessibility** - WCAG compliance, keyboard navigation, screen readers
-- **Responsive Design** - Mobile-first, breakpoints, fluid layouts
-- **Design Patterns** - Common UI patterns and best practices
-- **Component APIs** - Prop design, variants, controlled/uncontrolled
+## How it works
 
-## When to Use
+1. **Brief:** the screen's job, primary action, real content and quantities, context and constraints. Follows the design system if one exists.
+2. **Audit** the target files, tokens and existing motion.
+3. **Two directions:** concept, mood, domain reference, layout with a text sketch, key visual moves, states and motion, trade-off.
+4. **Refine** the chosen one: exact layout, all states, responsive plan, motion, accessibility, real copy.
+5. **Build** after approval using the project's tokens, then verify.
 
-- Building new design system
-- Improving existing component library
-- Ensuring design consistency
-- Accessibility improvements
-- Component API design decisions
+## Principles
 
-## Key Principles
+- Usability first, distinctiveness second.
+- Question defaults rather than banning patterns; the test is whether a section would exist if you started from the user's task.
+- Don't replace one stock look with another.
+- Real content in every mock.
 
-### Component Architecture
-- Start with primitives (Button, Input, Card)
-- Compose complex components from primitives
-- Single responsibility per component
-- Controlled vs uncontrolled patterns
+## Related
 
-### Design Tokens
-- Semantic naming (primary, secondary, not blue, red)
-- Consistent spacing scale (4px, 8px, 16px, 24px, 32px...)
-- Typography system (sizes, weights, line-heights)
-- Color palette with accessibility in mind
-
-### Accessibility
-- Keyboard navigation (tab order, focus indicators)
-- ARIA labels and roles where needed
-- Color contrast ratios (4.5:1 text, 3:1 UI)
-- Screen reader compatibility
-
-## For Employers
-
-Demonstrates design system thinking, component architecture, accessibility knowledge, and systematic approach to UI consistency.
+`design-system` (tokens) | `de-slop` (audit the result for generic defaults) | `accessibility` | `copywrite`

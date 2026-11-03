@@ -1,148 +1,55 @@
 ---
 name: design-system
-description: Establish and document the foundational design tokens and component patterns for a project
+description: Establish or audit a project's design foundations - colour, type, spacing, shape, elevation, motion and core component states - as layered tokens with contrast checked in light and dark. Produces a short reference doc and applies it through the project's own token mechanism.
+when_to_use: User asks for a design system, design tokens, a style guide, a colour palette, a type scale, "make the styling consistent", "audit our styles", "set up theming", "dark mode tokens"
 disable-model-invocation: true
+allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(sort *) Bash(uniq *) Bash(head *) Bash(wc *)
 ---
 
-Establish the foundational design system for a project. Produces a design reference document that the `/design` skill and all future component work should follow.
+Establish the visual foundation every later design task builds on. Run once per project, or to recalibrate. Present a draft for approval before writing any file or touching any style.
 
-This skill is meant to be run **once per project** (or when the design system needs recalibrating). It creates or updates a design reference file in the project's docs.
+**Modes:** **Create** (no system yet) | **Audit** (styles exist but are inconsistent) | **Extend** (add dark mode, density, motion, a new component family). Infer from the repo; ask if unclear.
 
-## Before you start
+**Related:** `design` consumes the system | `accessibility` audits the result | `de-slop` finds generic defaults | `copywrite` `voice.md` for a matching verbal voice.
 
-1. **Audit the current state** - read the Tailwind config (or CSS variables), global stylesheet, and 5-10 key components. Catalogue what already exists: colours, font sizes, spacing values, border styles, shadows, radii.
-2. **Read the product docs** - read `PRODUCT.md`, `CLAUDE.md`, and any existing design/convention docs. Understand the product domain and audience.
-3. **Check for a tone doc** - if `.claude/docs/tone.md` (or equivalent) exists, read it. The design system should feel like the same brand as the voice.
-4. **Identify inconsistencies** - find places where the codebase uses different values for the same concept (e.g. three different greys for muted text, two different border radii for cards). These are the problems the design system solves.
+## Step 1: Context
 
-## What to produce
+Read product docs and any existing design, convention or voice docs. Detect how styling is done: utility CSS config (Tailwind and similar), CSS custom properties, CSS modules, CSS-in-JS theme, a component library theme, or native/platform styles. **Express tokens in the project's existing mechanism.** Don't add a parallel system.
 
-Present a **draft design system** to the user for approval. Cover these areas:
+## Step 2: Audit what exists
 
-### 1. Colour palette
+Count distinct values per category across stylesheets and 5-10 key components:
 
-Define the full palette with clear roles:
+```
+grep -rhoE '#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)' <src> | sort | uniq -c | sort -rn | head -40
+grep -rhoE 'font-size: *[^;]+|border-radius: *[^;]+|box-shadow: *[^;]+' <src> | sort | uniq -c | sort -rn | head -40
+```
 
-| Role | Token name | Value | Usage |
-|------|-----------|-------|-------|
-| Background | `bg-primary` | ... | Main page background |
-| Surface | `bg-surface` | ... | Cards, panels, elevated content |
-| Text primary | `text-primary` | ... | Body text, headings |
-| Text secondary | `text-muted` | ... | Supporting text, labels |
-| Accent | `accent` | ... | CTAs, links, active states |
-| Accent hover | `accent-hover` | ... | Hover state for accent |
-| Border | `border-default` | ... | Dividers, card borders |
-| Success | `success` | ... | Confirmations, positive states |
-| Error | `error` | ... | Errors, destructive actions |
-| Warning | `warning` | ... | Caution states |
+Adapt the patterns to the stack (utility classes, theme objects). Report the number of distinct colours, font sizes, radii, shadows and spacing values, and the clearest inconsistencies (three greys for muted text, two radii on cards). Those are what the system fixes. Note existing contrast failures.
 
-Provide both light and dark mode values. Explain the reasoning behind the palette - what mood does it create? What domain reference does it draw from?
+## Step 3: Brief
 
-**Palette rules:**
-- No more than 2 accent colours. Restraint creates identity.
-- Every colour needs enough contrast against its background (WCAG AA minimum).
-- Name tokens by role, not by colour. `accent` not `blue-500`. Roles survive palette changes.
+Ask only what the repo can't answer: audience and mood, brand assets that must be kept (logo colours, fonts), platforms, themes needed (light, dark, both), density (data-heavy tool vs marketing site), accessibility target (default WCAG 2.2 AA).
 
-### 2. Typography scale
+If a look already exists and works, **codify it with improvements**; don't replace it with something unrecognisable.
 
-Define a type scale with clear hierarchy:
+## Step 4: Draft the system
 
-| Level | Size | Weight | Line height | Usage |
-|-------|------|--------|-------------|-------|
-| Display | ... | ... | ... | Hero headlines only |
-| H1 | ... | ... | ... | Page titles |
-| H2 | ... | ... | ... | Section headings |
-| H3 | ... | ... | ... | Card titles, sub-sections |
-| Body | ... | ... | ... | Default text |
-| Small | ... | ... | ... | Captions, helper text |
-| Micro | ... | ... | ... | Labels, badges, timestamps |
+Load `references/foundations.md` (tokens, colour, type, spacing, shape, elevation, motion, layout) and `references/components.md` (states and patterns). For every colour pairing, run the contrast check in `foundations.md` and put the results in the draft.
 
-**Typography rules:**
-- Max 2 font families (1 is often enough). Justify every additional font.
-- The scale should have clear jumps between levels. If two sizes look the same at a glance, one of them is unnecessary.
-- Define max line width for body text (usually 60-70 characters).
-- Specify letter-spacing adjustments for uppercase text and large display text.
+## Step 5: Present, refine, save
 
-### 3. Spacing system
+Load `references/output.md`. Show the full draft with a swatch or sample for each decision and the contrast results. Refine with the user. After approval:
 
-Define the spacing scale and where each value is used:
+1. Save the reference doc in the project's docs location and add a pointer in its agent or context file.
+2. Apply the tokens to the project's mechanism. Only with approval, and in batches.
+3. Verify (build, light and dark screenshots if a browser is available, leftover hard-coded values).
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `space-xs` | ... | Inside badges, between icon and label |
-| `space-sm` | ... | Between related elements, form field padding |
-| `space-md` | ... | Between cards, section padding (mobile) |
-| `space-lg` | ... | Between sections (desktop) |
-| `space-xl` | ... | Major section breaks, hero padding |
+## Rules
 
-**Spacing rules:**
-- Use a consistent scale (4px base, 8px base, or whatever the project already uses).
-- Define component-level spacing (padding inside cards, gap between form fields) separately from page-level spacing (section margins).
-
-### 4. Borders, shadows, and radii
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| Border default | ... | Card borders, dividers |
-| Border strong | ... | Active/focused elements |
-| Border subtle | ... | Faint separators |
-| Radius small | ... | Buttons, badges, inputs |
-| Radius medium | ... | Cards, dialogs |
-| Radius large | ... | Only if needed (modals, large panels) |
-| Shadow small | ... | Dropdowns, tooltips |
-| Shadow medium | ... | Cards, modals |
-
-**Rules:**
-- Pick one border style and commit. If the brand uses solid borders, don't also use shadows for elevation. If it uses shadows, keep borders minimal.
-- Fewer radius values is better. 2-3 covers most projects.
-- Shadows should be subtle. If you can obviously see the shadow, it's too much.
-
-### 5. Component patterns
-
-Define the visual pattern for recurring component types. Not full component APIs, just the visual rules:
-
-**Buttons:**
-- Primary: background, text colour, padding, radius, hover state
-- Secondary: how it differs from primary (outline? muted background?)
-- Destructive: how it signals danger
-- Sizing: how many sizes, and what changes between them (padding? font size? both?)
-
-**Cards:**
-- Border or shadow? Both?
-- Padding values
-- How cards visually group vs separate from each other
-
-**Form inputs:**
-- Border style at rest, focus, error
-- Label position (above, inline, floating)
-- Error message style and position
-
-**Interactive states:**
-- Hover: what changes? Colour, background, border, scale?
-- Focus: visible focus ring style and colour
-- Disabled: how to signal disabled without looking broken
-- Active/pressed: does anything happen?
-
-### 6. Banned defaults
-
-List the generic/template patterns this design system deliberately avoids (informed by the product's identity):
-
-- What specific Tailwind defaults to override or never use
-- Which common UI patterns don't fit this brand
-- Shadow/radius/colour combinations that look too "starter template"
-
-## Process
-
-1. **Present the draft** - show the full design system reference to the user.
-2. **Discuss and refine** - the user may want to adjust colours, spacing, or component patterns. Show before/after comparisons where helpful.
-3. **Save the reference** - once approved, write the design system doc to the project's docs directory (e.g. `.claude/docs/design-system.md`).
-4. **Update Tailwind/CSS** - apply the agreed tokens to the project's Tailwind config or CSS variables. Only after user approval.
-5. **Update CLAUDE.md** - add a reference line pointing to the design system doc.
-
-## Rules for writing the design system doc
-
-- **Be specific** - exact values, not "a nice blue". `#2563EB` or `hsl(217, 91%, 60%)`.
-- **Show, don't theorise** - describe what each token looks like in practice, not why design systems matter.
-- **Keep it under 150 lines** - a design system doc nobody reads is worse than no doc at all.
-- **Match reality** - if the project already has an established look, the design system should codify it (with improvements), not replace it with something unrecognisable.
-- **Tailwind-native where possible** - if the project uses Tailwind, express tokens as Tailwind config extensions, not a parallel system.
+- **Specific values**, not "a nice blue".
+- **Name by role**, not value. `action`, not `blue-600`; roles survive palette changes.
+- **Contrast is checked, not assumed**, in both themes.
+- **Restraint is a decision, not a rule.** Each extra colour, typeface or radius must earn its place by a distinct job.
+- **Keep the doc under 150 lines.** One nobody reads is worse than none.
+- Don't change visual design as a side effect of an audit. Report first.

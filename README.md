@@ -62,10 +62,9 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `design-system` | Establish design tokens — colour, typography, spacing, component patterns (run once per project) |
-| `design` | Design distinctive UI sections and components; avoids generic template patterns |
-| `design-interactions` | Microinteractions and motion — avoids generic hover/fade/scale defaults |
-| `de-slop` | Audit for generic AI look and feel — visual, layout, interaction, UI copy; recommends replacements, fixes only when asked |
+| `design-system` | Layered design tokens (primitive/semantic/component) with contrast checked in light and dark, component states, applied through the project's own token mechanism (run once per project) |
+| `design` | Design a page, section or component from its job — two directions, all states, responsive plan and motion, built after approval |
+| `de-slop` | Audit for generic AI look and feel on any styling stack — visual, layout, interaction, UI copy; recommends replacements, fixes only when asked |
 
 ### Observability & Resilience
 
@@ -135,7 +134,6 @@ ln -s ~/claude-skills/copywrite copywrite
 # Design
 ln -s ~/claude-skills/design design
 ln -s ~/claude-skills/design-system design-system
-ln -s ~/claude-skills/design-interactions design-interactions
 ln -s ~/claude-skills/de-slop de-slop
 
 # Architecture
@@ -160,9 +158,8 @@ ln -s ~/claude-skills/social-audit social-audit
 /seo-audit            # Technical SEO audit
 /geo-audit            # AI discoverability audit
 /copywrite            # Write copy for any touchpoint
-/design               # Design a section or component
+/design               # Design a section or component, including motion
 /design-system        # Establish design tokens (run once)
-/design-interactions  # Design microinteractions
 /de-slop              # Audit for AI slop, recommend fixes
 /auth-design          # Design auth architecture before coding
 /social-audit         # Audit retention mechanics and hook cycle

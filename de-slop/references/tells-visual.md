@@ -1,58 +1,55 @@
 # Visual Tells
 
-A visual pattern is a tell when it appears as a default rather than a decision. Check each against the design system and product domain before reporting.
+A visual pattern is a tell when it appears as a default rather than a decision. Check each against the design system and the product's domain before reporting.
 
-## Grep Patterns
+## Signals
 
-```bash
-# Purple/indigo/violet gradients and accents
-grep -rnE "from-(purple|violet|indigo|fuchsia)|to-(purple|violet|indigo|pink|blue)|via-(purple|violet|indigo)|bg-gradient-to" --include="*.tsx" --include="*.jsx" --include="*.css" --include="*.vue" --include="*.svelte" | head -30
+Search with whichever form fits the stack. Counts matter more than any single hit.
 
-# Gradient text
-grep -rnE "bg-clip-text|text-transparent|background-clip: *text" --include="*.tsx" --include="*.css" | head -20
+| Signal | Utility-class form | CSS / JS form |
+|--------|--------------------|---------------|
+| Gradients | `bg-gradient-to-*`, `from-purple-*`, `to-indigo-*`, `via-*` | `linear-gradient(`, `radial-gradient(` with violet/indigo/blue stops |
+| Gradient text | `bg-clip-text text-transparent` | `background-clip: text` |
+| Glass and glow | `backdrop-blur-*`, `bg-white/10`, `shadow-purple-500/25`, `blur-3xl` | `backdrop-filter`, translucent `rgba` backgrounds, coloured `box-shadow` |
+| Radius uniformity | `rounded-xl`, `rounded-2xl` everywhere | `border-radius` values (count distinct) |
+| Shadow uniformity | `shadow-lg`, `shadow-xl` everywhere | `box-shadow` values (count distinct) |
+| Type | one family, `text-lg/2xl`, `font-semibold` only | `font-family`, `font-size` (count distinct sizes) |
+| Emoji as icons | emoji characters in JSX/markup | same |
+| Tinted icon squares | `bg-blue-100 rounded-lg` wrapping an icon | icon inside a tinted rounded container |
+| Framework defaults | shadcn/MUI/Chakra tokens unchanged (`--primary`, `--radius: 0.5rem` untouched) | default theme object |
 
-# Glassmorphism / glow
-grep -rnE "backdrop-blur|bg-white/[0-9]+|bg-black/[0-9]+|shadow-(purple|indigo|blue|violet)|drop-shadow-\[|blur-(2xl|3xl)" --include="*.tsx" --include="*.css" | head -30
+Example counts (adapt paths and file types):
 
-# Radius and shadow uniformity (count, then compare)
-grep -rhoE "rounded-(xl|2xl|3xl|lg|md|full)" --include="*.tsx" | sort | uniq -c | sort -rn
-grep -rhoE "shadow-(sm|md|lg|xl|2xl)" --include="*.tsx" | sort | uniq -c | sort -rn
-
-# Font stack: default or single family
-grep -rnE "font-family|next/font|fonts.googleapis|@font-face" --include="*.css" --include="*.tsx" --include="*.html" | head -20
-grep -rnE "Inter|system-ui|Geist|Roboto|Poppins" --include="*.css" --include="*.tsx" --include="*.ts" | head -10
-
-# Emoji used as icons or decoration in JSX
-grep -rnP "[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]" --include="*.tsx" --include="*.jsx" | head -30
-
-# Lucide/Heroicons inside tinted rounded containers
-grep -rnE "bg-(blue|purple|indigo|green|pink|orange)-(50|100|500)/(10|20)|bg-[a-z]+-100 .*rounded" --include="*.tsx" | head -20
-
-# Untouched shadcn tokens
-grep -nE "^\s*--(background|foreground|primary|secondary|muted|accent|border|radius):" --include="globals.css" -r . 2>/dev/null | head -20
+```
+grep -rhoE "border-radius: *[^;]+|rounded-[a-z0-9]+" <src> | sort | uniq -c | sort -rn | head
+grep -rhoE "box-shadow: *[^;]+|shadow-(sm|md|lg|xl|2xl)" <src> | sort | uniq -c | sort -rn | head
+grep -rhoE "font-family: *[^;]+" <src> | sort | uniq -c | sort -rn
 ```
 
 ## Patterns
 
-| Pattern | Why it reads as AI | Usually fine when |
-|---------|-------------------|-------------------|
-| Purple-to-blue / indigo-to-pink gradient on hero, buttons, or headings | The single most recognisable default of generated UI | The brand colour is purple and the gradient is in the design system |
-| Gradient text on headings (`bg-clip-text text-transparent`) | Decoration standing in for hierarchy | Used once, deliberately, as a logo/wordmark |
-| Glassmorphism cards (`backdrop-blur` + translucent white) on flat backgrounds | Nothing behind the glass to blur; pure effect | Actually overlaying imagery or content |
-| Coloured glow shadows (`shadow-purple-500/25`) | Effect, not depth | Rare, single hero element |
-| shadcn default palette unchanged (neutral grey + black primary, `--radius: 0.5rem`) | Product has no colour identity | Intentionally minimal and the typography carries the brand |
-| One typeface, Inter/Geist/system, at 3 weights, no scale | No typographic voice | Deliberate neutral utility UI with strong hierarchy elsewhere |
-| Same `rounded-xl shadow-lg border` on every surface | No visual hierarchy between surfaces | Radius/shadow scale is defined by role in the design system |
-| Emoji as feature icons or list bullets (🚀 ✨ 🎯) | Cheapest available icon | Product is playful and emoji are part of its voice |
-| Lucide icon in a tinted rounded square above every card title | The default feature-card recipe | Icons carry real, distinct meaning and are sized/placed consistently |
-| Blurred blob / mesh gradient backgrounds, floating orbs | Stock atmosphere with no relation to the product | Branded illustration |
-| Pure white/near-white background with slate-grey text everywhere | Zero material or temperature | Document-like product where neutrality is the point |
-| Decorative grid or dot-pattern backgrounds | Filler texture | Communicates something (graph paper, data product) |
-| Stock hero image or 3D abstract shape unrelated to the product | Generated placeholder that shipped | Real brand imagery |
+| Pattern | Why it reads as generated | Usually fine when |
+|---------|--------------------------|-------------------|
+| Purple-to-blue or indigo-to-pink gradient on hero, buttons or headings | The most recognisable default of generated UI | It is the brand colour and in the design system |
+| Gradient text on headings | Decoration standing in for hierarchy | Used once, deliberately, as a wordmark |
+| Glassmorphism cards on a flat background | Nothing behind the glass to blur; pure effect | It overlays real imagery or content |
+| Coloured glow shadows | Effect, not depth | Rare, one hero element |
+| Component-library theme untouched | The product has no colour identity | Minimal on purpose, with typography carrying the brand |
+| One typeface (Inter, Geist, system) at three weights, no scale | No typographic voice | Neutral utility UI with strong hierarchy elsewhere |
+| Same radius, border and shadow on every surface | No hierarchy between surfaces | Radius and shadow are defined by role |
+| Emoji as feature icons or bullets | Cheapest available icon | Playful brand voice that uses emoji consistently |
+| Icon in a tinted rounded square above every card title | Default feature-card recipe | Icons carry distinct meaning and are consistent |
+| Blurred blobs, mesh gradients, floating orbs | Stock atmosphere unrelated to the product | Branded illustration |
+| Near-white background with slate-grey text everywhere | No material or temperature | Document-style product where neutrality is the point |
+| Light-grey "subtle" text on white throughout | Low contrast mistaken for refinement (also an accessibility issue) | Contrast verified at 4.5:1 |
+| Decorative grid or dot-pattern backgrounds | Filler texture | It means something (graph paper, data product) |
+| Stock hero image, abstract 3D shape or generic illustration | Placeholder that shipped | Real brand imagery |
+| Pill badges and chips on every heading | Template decoration | They carry real status or category |
 
-## What to check before reporting
+## Check before reporting
 
-- Read the palette: how many distinct hues are in use, and does any relate to the product's domain?
-- Is there a **type scale** (3+ deliberate sizes with distinct weight/case/tracking) or just `text-lg`/`text-2xl`/`font-semibold`?
+- How many distinct hues are used, and does any relate to the product's domain?
+- Is there a type scale (3+ deliberate sizes with distinct weight, case and tracking) or just a handful of utility sizes?
 - Do surfaces have roles (page, panel, raised, inset) or is everything the same card?
-- Is there any element with a distinct, product-specific visual idea? If yes, note it under "What's already working".
+- Is there one element with a distinct, product-specific visual idea? If yes, list it under "What's already working".
+- Would the fix touch contrast? Verify the replacement passes AA before recommending it.

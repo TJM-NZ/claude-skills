@@ -1,73 +1,37 @@
-# De-Slop
+# De-slop
 
-Audits a webapp for the generic AI-generated look and feel and recommends specific replacements. Reports first; fixes only when asked.
+Audits a web app for the generic AI-generated look and feel and recommends specific replacements tied to the product. Works on any styling stack. Fixes only when asked.
 
-## What It Does
+## The test
 
-Reads the codebase (and the running app, if a browser is available) through four lenses:
+For every finding: **was this a decision, or a reflex?** A gradient the brand chose is not slop; one nobody chose is. Recommendations are directions grounded in the product's domain and tokens, never "remove X" or a swap to another stock aesthetic.
 
-- **Visual** - default gradients, glassmorphism, untouched shadcn palette, single-typeface flatness, uniform radius/shadow, emoji and tinted-icon cards
-- **Layout** - template landing pages, equal card grids, centred-everything, boilerplate dashboards, uniform spacing
-- **Interaction** - reflex hover/scroll animation, toasts and modals on everything, generic loading/empty/error states
-- **Copy** - buzzwords, stock CTAs, generic error text, placeholder data, invented stats
+## Lenses
 
-Each finding is tagged **Tell** (default pattern) or **Suspect** (might be intentional). Anything matching the project's design system is treated as deliberate and left alone.
+| Lens | Reference | Looks at |
+|------|-----------|----------|
+| Visual | `tells-visual.md` | Palette, gradients, type, radius and shadow uniformity, icons, decoration |
+| Layout | `tells-layout.md` | Template page structure, symmetry, density, dashboard boilerplate |
+| Interaction | `tells-interaction.md` | Reflex hover and scroll motion, toasts and modals, missing real states |
+| Copy | `tells-copy.md` | Buzzwords, stock headings, generic states, placeholder data, invented proof |
 
-## When to Use
+Patterns are given as both utility-class and plain CSS forms, so they apply to Tailwind, CSS modules, CSS-in-JS and component libraries alike.
 
-- The app "looks like every other AI-built site"
-- Before launch or a demo
-- After rapid AI-assisted prototyping
-- When a design system exists on paper but the UI drifted to defaults
+## How it works
 
-## Approach
+1. **Ground:** product docs, design system, voice doc, styling stack, and the product type (marketing, product UI, internal tool, content).
+2. **Measure:** counts the distinct decisions (hues, type sizes, radii, shadows, spacing, motion recipes). Sameness and untouched defaults are the signal.
+3. **Judge:** each candidate is a Tell, a Suspect, or Deliberate (dropped).
+4. **Look:** screenshots and state checks when a browser tool is available; otherwise marked code-only.
+5. **Report:** a verdict, findings by impact with evidence, and what's already working.
+6. **Act** only after approval, using `fix-playbook.md`: tokens, components, layout, interaction, copy, with verification after each batch.
 
-1. **Ground in the product** - read PRODUCT.md, CLAUDE.md, design-system and tone docs, tokens
-2. **Scope** - pick routes/components to scan; shell and global styles always included
-3. **Scan** - grep for signals, read the code, screenshot the running app
-4. **Report** - verdict, findings by impact, what's already working
-5. **Ask** - nothing changes until you choose findings to fix
-6. **Act (on request)** - tokens first, then components, layout, interaction, copy; one batch at a time with before/after screenshots
+## Rules
 
-## Output Format
+- Never trade accessibility for looks.
+- Invented proof (fake testimonials, stats, logos) is a trust problem and always High impact.
+- Context matters: a dense neutral internal tool can be right.
 
-```
-**[Impact · Lens · Tell|Suspect] Title**
-- Location: `path:lines` (+ "N other places")
-- Why it reads as AI: one sentence
-- Recommendation: specific replacement tied to this product
-- Effort: S/M/L | Risk: none | touches layout | touches a11y
-```
+## Related
 
-## Example Usage
-
-```bash
-/de-slop
-```
-
-Options:
-1. Full app audit
-2. Specific route or component area
-3. One lens only (visual, layout, interaction, copy)
-
-## Files
-
-| File | Purpose |
-|------|---------|
-| `SKILL.md` | Persona, workflow, report format, act-mode rules |
-| `references/tells-visual.md` | Visual patterns, grep signals, when they're fine |
-| `references/tells-layout.md` | Layout patterns |
-| `references/tells-interaction.md` | Interaction and state patterns |
-| `references/tells-copy.md` | UI copy patterns |
-| `references/fix-playbook.md` | Act-mode ordering, replacement strategies, verification |
-
-## Philosophy
-
-- A tell is a default nobody chose, not a modern pattern. Gradients and cards are fine when deliberate.
-- Recommendations point toward the product's own domain, never toward another stock aesthetic.
-- Accessibility is never traded for looks.
-- Five confident findings beat twenty guesses.
-
-## Related Skills
-
-`design-system` (establish tokens) | `design` (design a replacement section) | `design-interactions` (motion) | `copywrite` (long-form copy) | `accessibility` (compliance) | `refactor` (code-level AI tells)
+`design-system` | `design` | `copywrite` | `accessibility` | `refactor` (code-level AI tells)

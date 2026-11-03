@@ -1,53 +1,35 @@
 # Design System
 
-Design system implementation and best practices for building scalable, maintainable component libraries and design standards.
+Establishes or audits a project's design foundations as layered tokens with contrast checked in light and dark. Run once per project, or to recalibrate.
 
-## What It Does
+## Modes
 
-Guides design system creation and maintenance:
+- **Create**: no system yet.
+- **Audit**: styles exist but are inconsistent. Counts distinct colours, sizes, radii and shadows and shows the inconsistencies.
+- **Extend**: add dark mode, density, motion or a new component family.
 
-- **System Architecture** - File structure, naming conventions, organization
-- **Documentation** - Component docs, usage guidelines, examples
-- **Versioning** - Semantic versioning, changelog, deprecation strategy
-- **Theming** - CSS variables, theme switching, dark mode
-- **Testing** - Visual regression, accessibility, interaction testing
-- **Distribution** - npm packages, CDN, versioning strategy
-- **Governance** - Contribution guidelines, review process, adoption
+## What it covers
 
-## When to Use
+| Reference | Covers |
+|-----------|--------|
+| `foundations.md` | Token tiers (primitive, semantic, component), colour with a contrast checker, type, spacing and layout, shape and elevation, motion tokens, iconography |
+| `components.md` | State rules for every interactive family, focus rings, component patterns, a project-specific avoid list |
+| `output.md` | The reference doc template (under 150 lines), applying tokens to the project's own mechanism, optional W3C token export, verification |
 
-- Starting a new design system
-- Scaling existing component library
-- Improving design system adoption
-- Establishing governance and contribution process
-- Implementing theming and customization
+## How it works
 
-## Key Areas
+1. Detects how the project styles things (utility CSS config, CSS variables, CSS-in-JS theme, component library) and uses that mechanism.
+2. Audits what exists and counts the distinct values.
+3. Drafts the system with contrast results for every pairing, in both themes.
+4. After approval: saves the doc, applies tokens in batches, verifies with builds, screenshots and a leftover-values grep.
 
-### Architecture
-- Component library structure
-- Token system organization
-- Documentation site setup
-- Build and distribution pipeline
+## Principles
 
-### Documentation
-- Component API documentation
-- Usage examples and code samples
-- Do's and don'ts
-- Accessibility guidelines
+- Name tokens by role, not value.
+- Contrast is checked (WCAG 2.2 AA), not assumed.
+- Restraint is a decision: every extra colour, typeface or radius must earn a distinct job.
+- Codify a working look; don't replace it with something unrecognisable.
 
-### Theming
-- CSS custom properties
-- Theme token structure
-- Dark mode implementation
-- Brand customization
+## Related
 
-### Governance
-- Contribution process
-- Component proposal template
-- Review and approval workflow
-- Deprecation policy
-
-## For Employers
-
-Demonstrates design system architecture knowledge, scalable frontend systems, documentation focus, and long-term maintainability thinking.
+`design` | `de-slop` | `accessibility` | `copywrite` (`voice.md`)
