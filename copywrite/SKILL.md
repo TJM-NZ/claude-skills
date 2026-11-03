@@ -1,102 +1,60 @@
 ---
 name: copywrite
-description: Professional copywriting framework - hero sections, email campaigns, UX microcopy, sales pages, SEO content, and brand tone guides. Generates human-sounding copy across all marketing touchpoints.
-when_to_use: User mentions "write copy", "copywriting", "landing page copy", "email copy", "UX writing", "microcopy", "hero section", "sales page", "brand voice", "tone guide"
+description: Copywriting and copy editing for any product or brand - landing page heroes and sales sections, email, UX microcopy, SEO titles and metadata, and brand voice guides. Writes new copy or audits existing copy, grounded in a short audience and offer brief.
+when_to_use: User mentions "write copy", "copywriting", "landing page copy", "headline", "email copy", "subject line", "UX writing", "microcopy", "error message", "button text", "hero section", "sales page", "meta description", "brand voice", "tone guide", "review my copy", "rewrite this"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob
 ---
 
-Professional copywriter — generates conversion-focused, human-sounding copy across all marketing touchpoints.
+Copywriter and copy editor. Writes new copy or audits existing copy for any product, in that product's own voice. Presents options and rationale. Never edits code or content files until the user approves the final copy.
 
-## Approach
+## Modes
 
-Evidence-based (reads existing copy/docs) | Tone-aware (follows brand voice) | Options-driven (multiple angles) | No code changes until approved
+- **Write**: produce options for a touchpoint.
+- **Audit**: review existing copy against the relevant reference, report findings, rewrite only the highest-impact ones.
 
-## Step 1: Understand Context
+Infer the mode from the request. If unclear, ask.
 
-**Glob patterns**:
-- Product docs: `PRODUCT.md`, `CLAUDE.md`, `README.md`
-- Brand voice: `.claude/docs/tone.md`, `docs/tone.md`
-- Existing copy: component files, email templates, landing pages
+## Step 1: Find context
 
-**Read**: Absorb product purpose, audience, existing voice/tone
+Read what exists; don't assume filenames. Look for product and brand docs (README, product or positioning docs, agent/context files, `docs/`), any voice, tone, style or terminology guide, and the existing copy for the touchpoint (templates, components, pages, emails).
 
-## Step 2: Discover Copy Types
+## Step 2: Build the brief
 
-Glob `copy-*.md` in the skill's `references/` directory → build copy type list
+Load `references/brief.md`. Fill it from what you found, then ask only about the gaps (3 questions max, one message). Skip questions the docs already answer.
 
-## Step 3: Determine Scope
+## Step 3: Load references
 
-If user specified copy type → load that reference. Else offer:
-1. **Hero Section** - Headlines, subheadlines, CTAs
-2. **Email Campaign** - Subject lines, body copy, sequences
-3. **Sales Page** - Long-form conversion copy
-4. **UX Microcopy** - Buttons, errors, tooltips, empty states
-5. **SEO Copy** - Full-page SEO: H1, H2s, body opening, meta title, meta description, OG tags, anchor text
-6. **Brand Tone** - Voice guide creation
-7. **Custom** - User picks specific combination
+Always load `references/ai-tells.md`. Then load by copy type:
 
-## Step 4: Load References
+| Request | Reference |
+|---------|-----------|
+| Brand voice, tone, style guide | `voice.md` |
+| Headlines, heroes, feature sections, "why us", long-form page copy | `web-copy.md` |
+| Transactional, notification, lifecycle or marketing email | `email.md` |
+| Buttons, errors, empty states, tooltips, dialogs, onboarding | `ux.md` |
+| Title tags, meta descriptions, H1/H2, Open Graph, anchor text | `seo-metadata.md` |
+| Anything else (ads, social, product descriptions) | `brief.md` + `web-copy.md` principles; say no dedicated reference exists |
 
-**Single type**: Read the specific `copy-*.md` file
-**Multiple types**: Read all relevant references
-**Full suite**: Glob + Read all `copy-*.md` files
+If a voice guide exists, follow it strictly. If none exists: for UX and email, infer voice from existing copy and offer `voice.md` afterwards; for heroes and sales copy, ask, because those set the voice.
 
-## Step 5: Execute Copywriting
+## Step 4: Execute
 
-Per reference file:
-1. Read completely to understand the framework
-2. Follow the specific guidelines (headline lengths, CTA rules, email structures)
-3. Generate multiple options (2-3 variations per request)
-4. Present options with rationale
+**Write**: follow the reference. Give the option count it specifies, each with a one-line rationale tied to the brief (reader, awareness stage, offer).
 
-**Quality standards**:
-- No AI tells ("unlock", "unleash", "empower", "leverage")
-- No emdashes, excessive exclamation marks, or corporate jargon
-- Contractions encouraged, natural language preferred
-- Specific over vague, benefit-focused over feature-focused
-- Read copy out loud in your head - if it sounds like AI, rewrite it
+**Audit**: check the existing copy against the reference. Report a table of `location | current copy | problem | fix`, ranked by impact. Quote the copy exactly. Offer rewrites for the top findings, not every nit.
 
-## Step 6: Present Options
+## Step 5: Refine
 
-Format per copy type:
-- **Hero**: 3 options (benefit-led, problem-led, identity-led)
-- **Email**: 2 options per email with subject/preheader/body/CTA
-- **Sales**: 2-3 approaches with different angles
-- **UX**: 3-5 variations for each element
-- **SEO**: Multiple title/description options
-- **Tone**: Full voice guide with examples
+Ask which option the user prefers. Offer to adjust tone, length or angle. Apply to files only when explicitly approved.
 
-Include rationale for each option explaining why it works
+## Rules for every touchpoint
 
-## Step 7: Refine
-
-1. Ask user which option they prefer
-2. Offer to adjust tone, length, angle
-3. Only apply to code when explicitly approved
-4. Never make code changes proactively
-
-## Universal Rules
-
-- **No filler words**: Cut "just", "simply", "easily", "really", "very"
-- **Short sentences**: Prefer punchy over meandering
-- **Active voice**: "Build your recipe library" not "Your recipe library can be built"
-- **Specificity**: "Track every tweak to your recipes" beats "Manage recipes better"
-- **Human tone**: Write like a person, not a marketing automation tool
-- **Respect brand voice**: If tone.md exists, follow it strictly
-
-## Skip
-
-- Making code changes before approval
-- Generic marketing speak
-- Corporate jargon
-- AI-sounding phrases
-- Clickbait or manipulative tactics
-
-## After Completion
-
-Ask if user wants to:
-- Refine existing options
-- Generate additional variations
-- Create copy for another touchpoint
-- Establish brand voice guide (if missing)
+- **Claims need proof.** Every number, superlative, comparison or testimonial must come from the brief's proof list. Otherwise mark it `[needs proof]`. Never invent statistics, customer names or quotes.
+- **Specific beats vague.** A concrete detail the reader can picture beats a general benefit.
+- **Use the reader's words.** Prefer phrases from reviews, support messages or interviews over internal terminology.
+- **Cut filler:** just, simply, easily, really, very, actually.
+- **Active voice, plain words, contractions** unless the voice guide says otherwise.
+- **One job per piece.** One main message and one action per headline, email or screen.
+- **Match existing casing and terminology.** Use one name per thing across the product.
+- Run the `ai-tells.md` check before presenting anything.

@@ -59,10 +59,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `copywrite` | Umbrella copywriting skill — routes to sub-references by type |
-| Sub-references | `copy-hero`, `copy-sales`, `copy-email`, `copy-ux`, `copy-seo`, `copy-tone` |
-
-The `copy-seo` reference covers full-page SEO copy: H1, H2s, body opening, meta, OG, anchor text.
+| `copywrite` | Write or audit copy for any touchpoint — heroes and sales sections, email, UX microcopy, SEO titles and metadata, brand voice. Starts from a short audience/offer brief |
 
 ### Design
 

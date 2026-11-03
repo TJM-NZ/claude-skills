@@ -1,53 +1,37 @@
 # Copywrite
 
-Professional copywriting framework for hero sections, email campaigns, UX microcopy, sales pages, SEO content, and brand tone guides. Generates human-sounding, conversion-focused copy.
+Copywriting and copy editing for any product or brand. Writes new copy or audits existing copy, grounded in a short brief (reader, awareness stage, offer, proof) so the output fits the audience instead of sounding like generic marketing.
 
-## What It Does
+## What it covers
 
-Comprehensive copywriting across all marketing touchpoints:
+| Touchpoint | Reference |
+|------------|-----------|
+| Heroes, feature sections, "why us", long-form page copy | `web-copy.md` |
+| Transactional, notification, lifecycle and marketing email | `email.md` |
+| Buttons, errors, empty states, forms, dialogs, onboarding | `ux.md` |
+| Title tags, meta descriptions, H1/H2, Open Graph, anchor text | `seo-metadata.md` |
+| Brand voice and tone guides | `voice.md` |
 
-- **Hero Sections** - Headlines, subheadlines, CTAs (benefit/problem/identity-led)
-- **Email Campaigns** - Transactional, notification, drip, marketing emails
-- **Sales Pages** - Long-form conversion copy, value propositions, feature descriptions
-- **UX Microcopy** - Button text, error messages, empty states, tooltips, confirmations
-- **SEO Content** - Meta descriptions, page titles, keyword-optimized content
-- **Brand Tone** - Voice guides, tone documentation, writing standards
+Shared by all: `brief.md` (discovery, awareness stage, voice of customer) and `ai-tells.md` (the one banned-words and pattern check).
 
-## When to Use
+## Modes
 
-- Writing landing page copy
-- Creating email sequences
-- Improving conversion rates
-- Establishing brand voice
-- Optimizing microcopy for UX
-- SEO-optimized content creation
+- **Write**: 2-3 options per element, each with a rationale tied to the brief.
+- **Audit**: reviews existing copy and reports `location | current | problem | fix`, ranked by impact.
 
-## Anti-AI Writing Rules
+## How it works
 
-The copy must read like a human wrote it. Avoid these tells:
+1. Reads whatever product, brand and voice docs exist, plus the existing copy.
+2. Builds a brief, asking only about gaps (3 questions max).
+3. Loads the reference for the copy type.
+4. Presents options. Edits files only after the user approves final copy.
 
-**Never use:**
-- Emdashes (use commas or periods)
-- "unlock", "unleash", "elevate", "empower", "leverage", "streamline"
-- "delve", "tapestry", "landscape", "paradigm", "holistic", "synergy"
-- "we're thrilled", "we're excited to announce"
-- Exclamation marks in subject lines or headlines
+## Principles
 
-**Do use:**
-- Contractions ("you'll" not "you will")
-- Plain words ("change" not "transform")
-- Specific, concrete language
-- Active voice, present tense
+- Claims need proof: unsupported numbers, comparisons and testimonials are marked `[needs proof]`, never invented.
+- Use the reader's own words (from reviews, support, interviews) where available.
+- Character limits for search and email are treated as proxies; pixel width and mobile truncation decide.
 
-## Sub-Skills Included
+## Related
 
-- **copy-email** - All email types
-- **copy-hero** - Landing page heroes
-- **copy-sales** - Long-form sales copy
-- **copy-seo** - SEO-optimized content
-- **copy-tone** - Brand voice guides
-- **copy-ux** - Interface microcopy
-
-## For Employers
-
-Demonstrates full-funnel marketing understanding, conversion optimization, and systematic approach to copywriting.
+`seo-audit` (technical SEO) | `de-slop` (generic AI look and feel, including UI copy) | `accessibility` (screen reader and compliance concerns)
