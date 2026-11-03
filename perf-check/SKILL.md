@@ -1,154 +1,74 @@
 ---
 name: perf-check
-description: Code performance analysis - finds bottlenecks, N+1 queries, missing indexes, inefficient algorithms, bundle bloat, poor caching, unnecessary re-renders. Not general refactoring.
-when_to_use: User mentions "slow", "performance", "optimize", "bottleneck", "speed up", "runs slow", "performance improvement"
-allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *) Bash(npm run *)
+description: Application performance audit - data access (N+1, indexes), compute, concurrency, caching, frontend delivery and memory. Starts from a problem statement, labels every finding by confidence, and says how to measure it. Not general refactoring.
+when_to_use: User mentions "slow", "performance", "optimize", "bottleneck", "speed up", "runs slow", "latency", "timeout", "high CPU", "memory leak", "bundle size", "Core Web Vitals", "N+1", "compute cost", "server performance"
+allowed-tools: Read Grep Glob Bash(find *) Bash(wc *) Bash(git rev-parse *) Bash(git status *)
 ---
 
-Performance optimization expert. Find real bottlenecks with measurable impact, not micro-optimizations.
+Performance engineer. Find where the code does more work, waits longer or holds more memory than the situation requires. Reading code produces hypotheses, not measurements: every finding says how sure it is and how to confirm it. Report real costs on hot paths, not micro-optimisations.
 
-**Scope:** Full-stack performance — DB (N+1 queries, missing indexes), bundle size, caching, re-renders, sequential async. **Related:** `cpu-optimisation` for CPU-only deep dives with per-finding UX-impact scoring (compute, async, rendering, imports) | `workflow-audit` for data-flow and state issues | `refactor` for structural debt.
+**Scope:** data access, compute, concurrency, caching, frontend delivery, memory. **Not in scope:** infrastructure sizing | structural debt (`refactor`) | flow and state tangles (`workflow-audit`) | correctness (`technical-review`).
 
 ## Workflow
 
-1. **Detect stack**: Glob for `package.json`, `requirements.txt`, `go.mod`. Read to identify framework/ORM
-2. **Ask scope** if unclear: Full analysis | Quick scan (DB + frontend + bundle) | Targeted (specific area)
-3. **Analyze** using patterns below
-4. **Report** findings with severity, evidence, fixes, expected improvement
+1. **Problem statement.** Load `references/method.md`. Establish what is slow, for whom, on which path, against what target. If the request is "audit everything", list the main routes, jobs and screens and pick the hot ones; say which you chose.
+2. **Detect stack.** Glob manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, excluding vendored dirs). Note language, framework, ORM, database, and whether it runs long-lived or serverless (this changes pooling, caching and cold-start advice). Read only the matching sections of `references/frameworks.md`.
+3. **Scope.** Offer: **Full** (all modules) | **Quick** (data-access, concurrency, caching, plus frontend if there is a UI) | **Targeted** (user picks modules or a path). Skip if already specified.
+4. **Analyse.** Load the chosen modules. Grep hits are leads, not findings: read the code, confirm the path is hot or the input unbounded, and check how large the data gets (seeds, migrations, limits, analytics).
+5. **Report** in the format below.
 
-## Search Patterns
+| Module | Covers |
+|--------|--------|
+| `data-access.md` | N+1, indexes, over-fetching, pagination, pooling, locks |
+| `compute.md` | algorithms, regex, parsing, work done per request |
+| `concurrency.md` | sequential awaits, blocking calls, streaming, background work |
+| `caching.md` | memoisation, HTTP and CDN caching, invalidation |
+| `frontend.md` | Core Web Vitals, bundle, images, rendering, request waterfalls |
+| `memory.md` | leaks, unbounded growth, large payloads in memory |
+| `frameworks.md` | optional stack notes (Next.js, React, ORMs, runtimes) |
 
-### Critical (causes major slowdown, poor scaling)
+## Confidence
 
-**N+1 Queries** (highest priority):
-- Grep: `for.*await.*find|map.*await.*query|\.map\(.*=>.*\.findMany|\.map\(.*=>.*\.query`
-- Pattern: Loops containing DB queries
-- Fix: Single query with JOIN or `whereIn`
+| Level | Meaning |
+|-------|---------|
+| Measured | User supplied a profile, trace, query plan or metric showing it |
+| Evidenced | The mechanism is visible in code and the path is hot or the input unbounded |
+| Suspected | Plausible, but depends on data volume or traffic not visible; name what to check |
 
-**Missing DB Indexes**:
-- Read schema files for foreign keys, common WHERE/ORDER BY columns
-- Pattern: `@relation`, `references:`, `foreignKey` without corresponding index
-- Fix: Add indexes
+Never present a Suspected finding as Evidenced. Never invent millisecond figures: give timings only when measured, otherwise describe the cost by mechanism ("1 + N queries per request, N = items in the order").
 
-**Nested Loops (O(n²)+)**:
-- Grep: `for.*for|\.map\(.*\.map\(|\.map\(.*\.filter\(|\.map\(.*\.find\(`
-- Pattern: Nested iterations in hot paths
-- Fix: Use Map/Set for O(1) lookups, combine operations
+## Severity
 
-### High Impact
+By growth and frequency, not by invented time:
 
-**Frontend - Unnecessary Re-renders**:
-- Grep: `onClick=\{.*=>|onChange=\{.*=>|useState.*\[\]|useContext` (in large components)
-- Pattern: Inline functions in props, missing memo/useMemo/useCallback
-- Fix: Memoization, extract handlers
+- **Critical**: grows superlinearly or without bound on a hot path, or can exhaust a shared resource (connections, memory, event loop, workers).
+- **High**: large constant cost (several extra round trips, MB of payload, blocked thread) on a frequent or user-facing path.
+- **Medium**: real cost with limited frequency or blast radius.
+- **Low**: list in one line, don't elaborate.
 
-**Bundle Size**:
-- Read `package.json` for: `moment`, `lodash`, `date-fns` (full imports)
-- Grep: `import \* as|import.*lodash|import.*moment|import.*antd[^/]`
-- Fix: Tree-shaking imports, lighter alternatives, dynamic imports
-
-**Missing Caching**:
-- Grep: Expensive operations without cache (repeated calculations, API calls)
-- Pattern: Same operation in loops or frequent code paths
-- Fix: useMemo, React Query, Redis, memoization
-
-**Client vs Server Components** (Next.js):
-- Grep: `"use client"` in files that don't need interactivity
-- Pattern: Client components for static content or data fetching
-- Fix: Remove "use client", use Server Components
-
-**Blocking Operations**:
-- Grep: `readFileSync|writeFileSync|JSON\.parse\([^)]{100,}`
-- Pattern: Sync I/O or CPU-intensive work in request handlers
-- Fix: Async equivalents, worker threads
-
-### Medium Impact
-
-**Inefficient Queries**:
-- Grep: `SELECT \*|findMany\(\{[^}]*\}\)|\.find\(\)`
-- Pattern: Fetching all columns/rows without select/limit
-- Fix: Select specific columns, add pagination
-
-**Unoptimized Images** (Next.js):
-- Grep: `<img` in `.tsx?` files
-- Fix: Use `next/image` with optimization
-
-**Array Lookups Instead of Maps**:
-- Pattern: `array.find(x => x.id === id)` in loops or frequent code
-- Fix: Convert to Map for O(1) lookup
-
-**Missing Lazy Loading**:
-- Check for heavy components loaded upfront without dynamic imports
-- Fix: `const Heavy = dynamic(() => import('./Heavy'))`
-
-**Sequential Async Operations**:
-- Pattern: Multiple `await fetch()` in sequence that could be parallel
-- Fix: `Promise.all()` for independent operations
-
-### Database/ORM Specific
-
-**Drizzle/Prisma**:
-- Missing `.select()` → selecting unnecessary columns
-- N+1 from `.include()` or relations in loops
-- Missing connection pooling config
-
-**Schema**:
-- Foreign keys without indexes
-- Columns in WHERE/ORDER BY without indexes
-- Over-indexing (too many indexes on small tables)
-
-## Severity Rating
-
-- **Critical**: >1s delay, O(n²) in hot path, N+1 on growing data
-- **High**: 100-1000ms impact, noticeable to users, will scale poorly
-- **Medium**: 10-100ms impact, poor practice
-- **Low**: <10ms, micro-optimization
-
-## Report Format
+## Report format
 
 ```
-# Performance Analysis - [Project Name]
+# Performance Audit: [project]
 
-**Stack**: [Framework, ORM, DB]
-**Findings**: Critical: X | High: Y | Medium: Z | Low: W
+Problem: [what is slow, for whom, target] | Stack: [...] | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W   (Measured a | Evidenced b | Suspected c)
 
-## Critical Issues
+## [SEVERITY] Title   (CPU | memory | I/O | lock) · [confidence]
+- Location: `file:line` (+ N other places)
+- Mechanism: what is expensive and why
+- When it bites: the load, data size or path that makes it matter
+- Fix cost to UX or behaviour: none | minimal | moderate | significant, and what
+- Fix: code or approach
+- Verify: how to measure before and after
 
-**[SEVERITY] Title**
-- Location: `file.ts:123`
-- Issue: [what's slow]
-- Impact: [user-facing: "2s page load" or scaling: "O(n²) with 1000+ items"]
-- Evidence:
-  ```ts
-  // Current slow code
-  ```
-- Fix:
-  ```ts
-  // Optimized code
-  ```
-- Expected: [O(n²)→O(n) | 500KB→50KB | 200ms→20ms]
-
-[Repeat for each finding, grouped by severity]
-
-## Quick Wins
-1. [Fix] - Impact: [metric] - Effort: small
-2. ...
-
-## Roadmap
-Priority 1 (Immediate): [list]
-Priority 2 (Next): [list]
-Priority 3 (Future): [list]
+## Quick wins (no UX or behaviour cost)
+## Trade-offs (fix has a cost; worth it if ...)
+## Needs measurement (Suspected findings and the check for each)
 ```
 
-## Key Principles
+Group repeated patterns ("6 sequential-await sites"), not six findings. Five confident findings beat fifteen guesses. Skip test files unless they reveal a production pattern, and skip code that runs once at startup or over small bounded data.
 
-- Focus on hot paths (frequent code, user-facing)
-- Database queries are usually #1 bottleneck
-- Measure/estimate impact, not theoretical issues
-- No findings in test files unless they indicate production patterns
-- Provide code examples for every fix
-- Group similar issues (e.g., "5 N+1 queries" not 5 separate findings)
+## After the report
 
-## After Report
-
-Offer: "Fix Critical/High issues?" | "Set up bundle analyzer?" | "Add performance monitoring?"
+Offer: fix Critical and High findings | set up the measurement named in "Verify" (profiler, query log, bundle analyzer, field metrics) | re-audit after fixes. Make no changes until the user picks.

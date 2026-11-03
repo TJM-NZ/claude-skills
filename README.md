@@ -17,8 +17,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `perf-check` | Full-stack performance — N+1 queries, missing DB indexes, bundle size, caching, re-renders |
-| `cpu-optimisation` | CPU-only deep dive with per-finding UX-impact scoring — compute, async, rendering, imports |
+| `perf-check` | Performance audit from a problem statement — data access, compute, concurrency, caching, frontend/Core Web Vitals, memory. Findings carry confidence and a measure-it step |
 
 ### Workflow & Data
 
@@ -105,7 +104,6 @@ ln -s ~/claude-skills/logic-check.skill.md logic-check.skill.md
 
 # Performance
 ln -s ~/claude-skills/perf-check perf-check
-ln -s ~/claude-skills/cpu-optimisation cpu-optimisation
 
 # Workflow & data
 ln -s ~/claude-skills/workflow-audit workflow-audit
@@ -156,8 +154,7 @@ ln -s ~/claude-skills/social-audit social-audit
 /refactor             # What structural debt will compound?
 /code-efficiency      # Where is the codebase doing more work than needed?
 /logic-check          # Check auth/i18n/data-flow before a PR
-/perf-check           # Find bottlenecks: DB, bundle, renders
-/cpu-optimisation     # CPU audit with UX-impact scoring
+/perf-check           # Find bottlenecks: DB, CPU, caching, frontend, memory
 /workflow-audit       # Untangle routing, state, and data flow
 /data-validation      # Find validation gaps (input/schema/finance/AI)
 /api-design           # Design or review a REST API
