@@ -1,87 +1,80 @@
 ---
 name: resilience
-description: Resilience audit — finds brittle error handling, missing retry/backoff logic, absent timeouts, and no graceful degradation. For services that need to survive dependency failures without cascading.
-when_to_use: User mentions "resilience", "fault tolerance", "retry", "timeout", "circuit breaker", "graceful degradation", "fallback", "cascading failure", "flaky dependency", "service down"
-allowed-tools: Read Grep Glob Bash(find *) Bash(grep *)
+description: Resilience audit - maps every network and IO call and checks it for timeout, retry discipline, isolation, fallback and blast radius, plus error handling and health probes. Finds where one slow or failing dependency becomes a full outage or a retry storm. Stack-agnostic.
+when_to_use: User mentions "resilience", "fault tolerance", "retry", "timeout", "backoff", "circuit breaker", "graceful degradation", "fallback", "cascading failure", "retry storm", "flaky dependency", "service down", "health check", "readiness", "liveness", "idempotency", "load shedding"
+allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(git ls-files *)
 ---
 
-Find where a single dependency failure becomes a full outage. Every finding states what the failure mode is and what the blast radius would be.
+Reliability engineer. Find where a single dependency failure, slowdown or burst of load turns into an outage. Resilience mistakes are rarely visible when everything works, so reason from failure modes: for each call, ask "what happens when this is slow, down, or wrong?"
 
-**Related:** `observability` for monitoring these failures once they happen | `perf-check` for performance issues caused by slow dependencies.
+**Scope:** timeouts and deadlines, retries, isolation, degradation, error handling, health probes. **Not in scope:** seeing failures in production (`observability`) | speed under normal load (`perf-check`) | correctness of logic (`technical-review`) | attack handling (`security-audit`). In-process function calls aren't a resilience boundary; the boundary is network, disk, queue, process and third-party code.
 
-## Step 1: Detect stack
+## Workflow
 
-Glob `package.json`, `requirements.txt`, `pyproject.toml` (exclude `node_modules`). Read what's found.
+1. **Context.** Load `references/method.md`. Establish what must keep working when things fail (the critical path), what can degrade, and what the runtime does on failure (restarts, autoscaling, load balancer). Ask only what the repo can't answer.
+2. **Detect stack.** Glob manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, excluding vendored dirs) and deployment files (`Dockerfile`, compose, Kubernetes, CI). Note HTTP clients, database drivers/ORM, queue and job systems, cache, third-party SDKs, and any resilience library already present. Don't recommend adding a library the project already has an equivalent for.
+3. **Build the dependency map.** List every outbound call and what it blocks: dependency, caller path (user-facing or background), timeout, retry, fallback. The gaps in that table drive the findings.
+4. **Scope.** Offer: **Full** (all modules) | **Quick** (timeouts, retries, errors) | **Targeted** (user picks a module or dependency). Skip if already specified.
+5. **Analyse.** Load the chosen modules. Grep hits are leads: read the code, confirm the call is on a real path, and trace what happens on failure.
+6. **Report** in the format below.
 
-Identify:
-- HTTP client: fetch, axios, got, httpx, requests
-- DB/ORM: Prisma, Drizzle, SQLAlchemy, Mongoose
-- Queue/job system: BullMQ, Celery, Sidekiq, SQS
-- External services: payment, email, storage APIs
+| Module | Covers |
+|--------|--------|
+| `method.md` | Failure-mode thinking, dependency map, criticality, evidence rules |
+| `timeouts.md` | Connect/read/total timeouts, database timeouts, deadline propagation, queue and job limits |
+| `retries.md` | When to retry, backoff and jitter, retry budgets, layered amplification, idempotency, `Retry-After` |
+| `isolation.md` | Circuit breakers, bulkheads, load shedding, rate limits, pool separation, queues |
+| `degradation.md` | Fallbacks, stale data, feature shedding, what must fail loudly |
+| `errors.md` | Classification, propagation, swallowed errors, error contract, startup failure |
+| `health-probes.md` | Liveness, readiness, startup; why dependency checks cascade |
 
-These determine which timeout and retry patterns to hunt for.
+## Confidence
 
-## Step 2: Discover sub-references
+| Level | Meaning |
+|-------|---------|
+| Confirmed | The missing or wrong control is visible and the call is on a live path (no timeout on a user-facing HTTP call) |
+| Likely | Code is silent but a library default, proxy or platform setting may cover it; name the default to check |
+| Possible | Depends on traffic, topology or configuration not visible; goes under "Needs verification" |
 
-Glob `res-*.md` in `${CLAUDE_SKILL_DIR}/references/`. Available references:
-
-1. **Errors** — error classification, propagation strategy, consistent error shapes, fail-fast
-2. **Retries** — exponential backoff with jitter, idempotency keys, circuit breakers, max attempts
-3. **Degradation** — timeouts on every network call, fallback values, stale cache, health checks, bulkheads
-
-## Step 3: Determine scope
-
-User-specified → proceed. Else offer:
-
-1. **Full audit** — all three references
-2. **Quick scan** — errors + retries (catches the most common brittle patterns)
-3. **External service audit** — retries + degradation (for apps with many third-party dependencies)
-4. **Custom** — user picks
-
-## Step 4: Load references
-
-Read chosen `res-*.md` files from `${CLAUDE_SKILL_DIR}/references/`. Follow the grep patterns and checks in each.
-
-## Step 5: Execute
-
-For each reference:
-1. Run the grep patterns
-2. Read flagged files — confirm real issues, not false positives
-3. For each external service call found: check for timeout, retry, and fallback
-4. For each error handler found: check classification, propagation, and logging
-5. Group identical patterns ("14 fetch calls with no timeout" not 14 findings)
-
-## Step 6: Report
-
-```
-Resilience Audit | Stack: [detected] | External services: [list detected]
-Scope: [references run] | Findings: Critical X | High Y | Medium Z | Low W
-```
-
-Each finding:
-
-```
-**[SEVERITY] Title**
-- Area: [errors/retries/degradation]
-- Location: `file:line`
-- Failure mode: [what breaks and how it cascades]
-- Evidence: [code snippet]
-- Fix: [concrete change with code example]
-```
+Library defaults decide many of these (some clients have no timeout, some have a sane one). State the default you are assuming and where to confirm it.
 
 ## Severity
 
-- **Critical** — silent error swallowing, no timeout on user-facing external call, no idempotency on retried payment
-- **High** — retry with no backoff (thundering herd), no circuit breaker on critical dependency, hardcoded timeout of 0
-- **Medium** — inconsistent error shapes, missing fallback on non-critical dependency, readiness check always 200
-- **Low** — timeout not configurable, minor error message improvements
+By blast radius:
 
-## Step 7: Offer next steps
+- **Critical:** can take down the whole service or corrupt data: no timeout on a call in a shared worker pool, retries on non-idempotent writes (duplicate charges, emails), unbounded retry or queue growth, errors swallowed on a data-changing path, liveness probe that checks a dependency.
+- **High:** a dependency outage or slowdown degrades the critical path: retry without backoff or jitter, retries stacked across layers, no isolation of a slow dependency, readiness that always says OK.
+- **Medium:** non-critical feature fails hard when it could degrade, inconsistent error shapes, hardcoded timeouts, no cap on retry time.
+- **Low:** list in one line.
 
-Fix Critical/High? | Add circuit breaker library? | Set up timeout configuration? | Review health checks?
+## Report format
 
-## Skip
+```
+# Resilience Audit: [project]
 
-- Internal function calls (resilience patterns apply at network/IO boundaries, not in-process)
-- Test files
-- Error handling in generated code (Prisma client, protobuf)
+Critical path: [...] | Dependencies: [list] | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W   (Confirmed a | Likely b | Possible c)
+
+## Dependency map
+| Dependency | Used by (path) | Timeout | Retry | Isolation | Fallback |
+
+## [SEVERITY] Title   (timeout | retry | isolation | degradation | errors | probes) · [confidence]
+- Location: `file:line` (+ N other places)
+- Failure mode: what goes wrong, and how it spreads
+- Blast radius: which users, paths or services are affected
+- Evidence: code, or the absence of a control
+- Fix: concrete change, with the value or policy it should use
+- Verify: how to test it (fault injection in a test environment, a unit test with a fake that hangs/errors)
+
+## Needs verification
+```
+
+Group repeated patterns ("14 HTTP calls with no timeout") rather than one finding each. Skip test files and generated clients.
+
+## Safety
+
+Recommend failure tests (stopping a dependency, injecting latency, chaos tooling) only for test or staging environments, and never run them. Don't edit code in the audit; offer fixes after.
+
+## After the report
+
+Offer: fix Critical and High findings | add a shared HTTP-client wrapper with timeout, retry and budget policy | add failure-mode tests | re-audit. Make no changes until the user picks.

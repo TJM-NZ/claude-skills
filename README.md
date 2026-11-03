@@ -36,7 +36,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `testing` | Test quality audit + test writing — unit, integration, E2E patterns; finds smells and coverage gaps |
+| `testing` | Test strategy, audit and writing — risk-based gaps, tests that can't fail, flakiness; unit, integration, E2E; write mode verifies tests fail when behaviour breaks |
 
 ### Security & Compliance
 
@@ -69,8 +69,8 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `observability` | Observability audit — structured logging, error tracking, metrics/health checks (3 sub-references) |
-| `resilience` | Resilience audit — error handling strategy, retry/backoff/circuit-breakers, timeouts/degradation |
+| `observability` | Observability audit — can the team detect, triage and diagnose production issues? Logging, error tracking, metrics and SLO alerting, tracing and correlation |
+| `resilience` | Resilience audit — dependency map of timeouts, retries, isolation and fallbacks; error handling and health probes; failure mode and blast radius per finding |
 
 ### Documentation
 
@@ -148,9 +148,9 @@ ln -s ~/claude-skills/social-audit social-audit
 /workflow-audit       # Untangle routing, state, and data flow
 /data-validation      # Find validation gaps (input/schema/finance/AI)
 /api-design           # Design or review a REST API
-/observability        # Audit logging, error tracking, metrics
-/resilience           # Audit retry logic, timeouts, graceful degradation
-/testing              # Audit test quality or write missing tests
+/observability        # Audit detect/triage/diagnose coverage
+/resilience           # Audit timeouts, retries, isolation, degradation
+/testing              # Test strategy, audit, or write missing tests
 /security-audit       # Attack-surface-based security review
 /accessibility        # WCAG 2.2 AA accessibility audit
 /seo-audit            # SEO + AI discoverability audit

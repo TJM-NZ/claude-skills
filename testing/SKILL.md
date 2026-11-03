@@ -1,130 +1,96 @@
 ---
 name: testing
-description: Test quality audit and test writing — finds test anti-patterns and coverage gaps (audit mode), or generates missing tests following project conventions (write mode). Covers unit, integration, and E2E patterns.
-when_to_use: User mentions "tests", "testing", "write tests", "test coverage", "unit tests", "integration tests", "e2e tests", "test quality", "missing tests", "test suite", "flaky tests"
-allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(wc *) Bash(git log *) Edit Write
+description: Test strategy, audit and writing - decides what is worth testing and at which level, audits an existing suite for tests that can't fail, flakiness and gaps in risky behaviour, or writes missing unit, integration and E2E tests that follow the project's conventions. Stack-agnostic.
+when_to_use: User mentions "tests", "testing", "write tests", "add tests", "test coverage", "unit tests", "integration tests", "e2e tests", "Playwright", "Cypress", "test quality", "missing tests", "test suite", "flaky tests", "mutation testing", "test strategy", "why do my tests keep failing"
+allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(wc *) Bash(git log *) Bash(git ls-files *) Edit Write
 ---
 
-Two modes: **audit** existing tests for quality and coverage gaps, or **write** missing tests for specific code. Ask which if not clear from context.
+Test engineer. A test is valuable when it **fails for the right reason**: it would catch a real regression and wouldn't break on harmless refactoring. Coverage numbers, test counts and green builds say little about that. Judge tests by what they would catch.
 
-**Related:** `technical-review` flags test problems in a broader code review | `perf-check` for test suite performance (slow test suites).
+Two modes. Ask which if it isn't clear from context:
+- **Audit:** assess an existing suite for tests that can't fail, brittle tests, flakiness and gaps in risky behaviour.
+- **Write:** add tests for specific code, matching the project's conventions.
 
-## Step 1: Detect stack and framework
+**Not in scope:** correctness review of production code (`technical-review`) | test-suite speed as a performance problem (`perf-check`) | failure testing of dependencies in production (`resilience` suggests it).
 
-Glob `package.json`, `requirements.txt`, `pyproject.toml` (exclude `node_modules`). Read what's found.
+## Workflow
 
-Identify:
-- **Test runner**: Jest, Vitest, pytest, Go test, Mocha, Jasmine
-- **E2E tool**: Playwright, Cypress, none
-- **Component testing**: Testing Library, Enzyme
-- **Coverage tool**: Istanbul/c8, pytest-cov
+1. **Context.** Load `references/method.md`. Establish what the code is for, what would hurt most if it broke (money, data, auth, core flow), and how tests run (command, CI, speed). Ask only what the repo can't answer.
+2. **Detect stack.** Glob manifests and test config (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `Gemfile`, `jest/vitest/pytest/playwright/cypress` config, CI workflows, excluding vendored dirs). Note runner, assertion style, mocking approach, E2E tool, coverage tool, and where tests live. Count test files: `find` for `*.test.*`, `*.spec.*`, `test_*.py`, `*_test.go`. Zero tests → say so and offer to start with the highest-risk behaviour, not the easiest file.
+3. **Choose mode and scope.**
+   - Audit: **Full** (smells, flakiness, gaps across levels) | **Quick** (smells and risk-based gaps) | **Targeted** (a level or directory).
+   - Write: confirm the target code, the level, and that existing conventions should be followed.
+4. **Execute** per the mode below.
+5. **Report or present** in the format below.
 
-Also run:
-```bash
-find . -name "*.test.*" -o -name "*.spec.*" -o -name "*_test.*" | grep -v node_modules | grep -v .git | wc -l
-```
+| Module | Covers |
+|--------|--------|
+| `method.md` | Risk-based strategy, choosing the level, test doubles, conventions, evidence rules |
+| `unit.md` | What to unit test, structure, naming, edge cases, assertions, isolation |
+| `integration.md` | Real vs faked dependencies, test databases, data, API and service tests, auth |
+| `e2e.md` | Critical journeys, locators, authentication, waiting, test data, CI stability |
+| `smells.md` | Audit scan: tests that can't fail, over-mocking, brittle assertions, skipped tests |
+| `flaky.md` | Causes and fixes for flakiness; determinism of time, randomness, order, concurrency |
+| `techniques.md` | Optional: mutation testing, property-based tests, contract tests, snapshots, coverage use |
 
-Zero test files → report immediately and ask whether to write foundational tests or audit coverage gaps.
+## Running things (needs consent)
 
-## Step 2: Discover sub-references
+Running the suite, repeated runs to expose flakiness, coverage, or mutation tools executes project code and can be slow or touch databases and the network. **Ask before each**, state the exact command, and prefer a targeted run (one file or directory). Never install a tool or start services without approval. Don't run tests against production data or credentials; if the suite needs a database, confirm it points at a test instance. If the user declines, work statically and say which conclusions need a run to confirm.
 
-Glob `test-*.md` in `${CLAUDE_SKILL_DIR}/references/`. Available references:
+## Audit mode
 
-1. **Unit** — what to unit test, AAA structure, isolation, assertion quality, edge cases
-2. **Integration** — DB/API/service tests, real vs mocked dependencies, test data, cleanup
-3. **E2E** — critical path testing, selector strategy, auth patterns, stability
-4. **Smells** — audit reference: grep-based anti-pattern scan of existing test suite
+1. Load `smells.md`, `flaky.md`, and the level reference(s) for the chosen scope.
+2. Run the search patterns; **read** flagged tests before reporting (a regex hit is a lead).
+3. Sample tests at each level and check them against that level's reference.
+4. Find gaps **by risk, not by file**: list the behaviours that matter (from `method.md`), then check each has a test that would fail if it broke. Error paths, boundaries, authorisation, money and data-changing paths first. A file with no test file is a gap only if it contains behaviour that matters.
+5. With consent: run the suite for pass/fail state and duration, repeat suspected flaky tests, and read a coverage report as a **map of untested code**, not a score.
 
-## Step 3: Determine mode and scope
+## Write mode
 
-### Audit mode
+1. Read the target code fully, then 2-3 existing tests (structure, naming, helpers, factories, mocking style) and any test config. Follow them even where you'd choose differently; note a divergence rather than silently introducing a second style.
+2. Decide what to test and at which level (`method.md`): branches of business logic, boundaries, error paths, and the contract callers rely on. Skip framework wiring, trivial accessors, generated code, and anything the type system already guarantees.
+3. Write tests that assert **behaviour**, are independent, deterministic and readable. Each test name states the scenario and expected result.
+4. **Present the tests first** in a code block with the suggested path, imports and any helpers. Wait for approval, then write them.
+5. After writing, with consent **run them**. A test is not done until it passes, and it should also **fail when the behaviour is broken**: temporarily break the code or invert a condition (in a scratch copy or reverted immediately) to see it go red. State plainly if you could not run them.
 
-User wants to assess existing tests. Offer:
-1. **Full audit** — smells scan + coverage gap analysis across all test types
-2. **Quick scan** — smells + unit quality (highest signal, fastest)
-3. **By type** — unit / integration / E2E only
-4. **Custom** — user picks
+## Confidence and severity (audit)
 
-Load `test-smells.md` for all audit scopes. Load the relevant type reference(s) to cross-check patterns.
+| Confidence | Meaning |
+|-----------|---------|
+| Confirmed | Read the test and the code; the defect is certain, or a run reproduced it |
+| Likely | Pattern strongly suggests it; confirm with a run or history |
+| Possible | Depends on environment, timing or CI data not visible |
 
-### Write mode
+- **Critical:** a test that cannot fail (no assertion, asserts a constant, mocks the code under test) guarding important behaviour; a suite that hits production services or data.
+- **High:** untested risky behaviour (money, auth, data loss, core flow); flaky tests accepted as normal; tests that depend on order or shared state.
+- **Medium:** over-mocking, brittle assertions on implementation, long-skipped tests, no isolation of time or randomness.
+- **Low:** naming, magic values, duplication. List in one line.
 
-User wants tests written for specific code. Ask if not specified:
-- Which file(s) or function(s) to test?
-- Unit, integration, or E2E?
-- Follow existing test file conventions, or establish new ones?
-
-Load the relevant type reference. Read the code to be tested before generating any tests.
-
-## Step 4: Execute
-
-### Audit mode
-
-1. Run the grep patterns from `test-smells.md`
-2. Read the flagged test files — confirm real issues, not false positives
-3. For each type reference loaded: read a sample of existing tests in that category, check against the patterns
-4. Identify coverage gaps:
-   - Files with no corresponding test file
-   - Error paths with no test (`catch` blocks, throw statements)
-   - Boundary conditions not tested
-
-### Write mode
-
-1. Read the target file(s) completely — understand what the code does
-2. Read 2–3 existing test files to understand the project's test structure, naming conventions, and tooling setup
-3. Identify what to test: entry points, business logic branches, edge cases, error paths
-4. Generate tests following the patterns in the loaded reference and the project's existing style
-5. Do not test framework wiring, trivial getters, or things the type system guarantees
-
-## Step 5: Report (audit) or present tests (write)
-
-### Audit report format
+## Audit report format
 
 ```
-Test Suite Audit | Runner: [detected] | Test files: X
-Scope: [references run]
-Findings: Critical X | High Y | Medium Z | Low W
+# Test Audit: [project]
 
-Coverage gaps:
-- No tests: [list of untested files with business logic]
-- No error paths tested: [list]
+Runner: [X] | Levels: unit a / integration b / e2e c | Ran suite: yes/no | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W   (Confirmed a | Likely b | Possible c)
+
+## Risk coverage
+| Behaviour that matters | Tested? | By what | Would it fail if broken? |
+
+## [SEVERITY] Title   (smell | flaky | gap | brittle) · [confidence]
+- Location: `file:line` (+ N other places)
+- Why it matters: the regression this would miss, or the noise it creates
+- Fix: concrete change
+
+## Needs a run to confirm
 ```
 
-Each finding:
+Group repeated patterns with a count and one example. Skip generated code, vendored code, and tests for library internals.
 
-```
-**[SEVERITY] Title**
-- Type: [smell/coverage-gap/anti-pattern]
-- Location: `file:line`
-- Issue: [what's wrong and why it matters]
-- Fix: [concrete change]
-```
+## Write mode output
 
-### Write mode output
+Present: file path (matching conventions), imports, helpers, then tests grouped by behaviour. Comment only where a scenario is non-obvious. After approval write the files and, with consent, run them and report the result honestly, including any test you could not make pass and why.
 
-Present tests in a code block, ready to copy into a new or existing test file. Include:
-- File path suggestion (matching project conventions)
-- Import block
-- All tests grouped by the function/behaviour being tested
-- Comments only where a test scenario is non-obvious
+## After the report
 
-After presenting, ask: "Want me to write these to disk?" Do not write files until the user confirms.
-
-## Severity (audit mode)
-
-- **Critical** — test that always passes regardless of the code (no assertions, mocking the thing under test)
-- **High** — significant coverage gap (no tests for a core feature, no error path tests), flaky tests
-- **Medium** — test smells that reduce trust (mock-only assertions, shared mutable state, skipped tests)
-- **Low** — naming, magic numbers, minor cleanup
-
-## Step 6: Offer next steps
-
-**Audit:** Fix Critical/High issues? | Set up coverage reporting? | Add CI coverage threshold?
-**Write:** Write files to disk? | Generate tests for another module? | Set up E2E framework?
-
-## Skip
-
-- Testing framework internals or library code
-- Tests for generated code (Prisma client, protobuf, OpenAPI)
-- Configuration files with no logic
-- Write mode: never write tests to disk until the user confirms the output looks right
+Audit: offer to fix Critical and High findings | write tests for the top untested risks | stabilise flaky tests | add coverage or mutation reporting to CI. Write: offer the next module, or an E2E smoke test for the critical journey. Make no changes until the user picks.
