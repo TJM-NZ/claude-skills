@@ -1,100 +1,80 @@
 ---
 name: data-validation
-description: Data validation audit — finds missing validation at system boundaries, schema proliferation, business rule gaps, integrity issues, and domain-specific concerns (finance, AI/ML). Loads modular sub-references per scope.
-when_to_use: User mentions "data validation", "validate data", "data quality", "input validation", "schema validation", "data integrity", "validate input", "check data quality"
-allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *)
+description: Data validation audit - maps every point where data enters a system (requests, imports, third-party responses, queues, model output) and checks that it is parsed, constrained and rejected clearly, that business rules and database constraints hold, and that stored data stays consistent. Optional finance and ML data packs. Stack-agnostic.
+when_to_use: User mentions "data validation", "validate data", "data quality", "input validation", "schema validation", "data integrity", "bad data", "invalid data", "CSV import", "orphaned records", "duplicate records", "constraints", "money rounding", "training data", "data drift"
+allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(git rev-parse *) Bash(git ls-files *) Bash(git status *)
 ---
 
-Find where the system accepts data it shouldn't, trusts data it can't, or fails silently when data is wrong.
+Data engineer. Find where the system accepts data it shouldn't, trusts data it can't, or carries on quietly when data is wrong. Bad data is rarely loud: it becomes a wrong total, a failed job next week, or a record nobody can explain. Judge each entry point by what happens to a malformed, hostile or merely unexpected value.
 
-## Step 1: Detect stack and domain
+**Scope:** parsing and constraints at entry points, schemas as the source of truth, business rules, stored-data integrity, finance and ML data packs. **Not in scope:** exploiting input (injection, XSS, traversal, uploads, SSRF) is `security-audit`; retries and timeouts are `resilience`; API contract shape is `api-design`. Where a finding is mainly a vulnerability, name it and hand it over.
 
-Glob for `package.json`, `requirements.txt`, `pyproject.toml`, `go.mod` (exclude `node_modules`). Read what's found.
+## Workflow
 
-Identify:
-- Validation library in use: Zod, Pydantic, Joi, Yup, go-validator, or none
-- Domain signals: finance keywords (`payment`, `invoice`, `amount`, `ledger`), AI keywords (`model`, `inference`, `predict`, `train`, `feature`)
-- Input sources: REST API, forms, file uploads, queues, CLI
+1. **Context.** Load `references/method.md`. Establish what the data represents, what a wrong value costs (money, safety, legal, trust), and where data comes from. Ask only what the repo can't answer.
+2. **Detect stack and domain.** Glob manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Gemfile`, `pom.xml`, `Cargo.toml`, excluding vendored dirs) and schema/migration files. Note the validation library (Zod, Valibot, Pydantic, Joi, class-validator, Bean Validation, JSON Schema, or none), ORM and database, and domain signals: money (`amount`, `invoice`, `ledger`), ML (`train`, `predict`, `feature`, `embedding`), imports (`csv`, `upload`, `ingest`, `etl`).
+3. **Map the entry points.** List every place data crosses into the system: HTTP routes, forms, file and CSV imports, webhooks, queue consumers, CLI arguments, scheduled ingests, **responses from third-party APIs**, and model or LLM output. For each: schema or parser, constraints, behaviour on failure, and where it is stored. The gaps drive the findings.
+4. **Scope.** Offer: **Full** (all modules, plus domain packs found) | **Quick** (boundaries, schemas, business rules) | **Targeted** (a module, an entry point, or a data domain). Skip if specified.
+5. **Analyse.** Load the chosen modules. Grep hits are leads; read the code, trace where the value goes next, and check whether the database enforces it too.
+6. **Report** in the format below.
 
-Domain shapes which sub-references to prioritise.
+| Module | Covers |
+|--------|--------|
+| `method.md` | Entry-point map, validation layers, failure behaviour, evidence rules, stored-data checks |
+| `boundaries.md` | Parsing and constraints at requests, imports, files, webhooks, third-party responses, time, units and text |
+| `schemas.md` | One schema as the source of truth, strict vs lenient parsing, drift between layers, coercion traps |
+| `business-rules.md` | Cross-field rules, state transitions, uniqueness, limits, where rules live |
+| `integrity.md` | Database constraints, transactions, races, idempotency, deletes and cascades, orphans |
+| `finance.md` | Optional pack: money representation, rounding, currency, duplicate payments, audit trail, reconciliation |
+| `ml-data.md` | Optional pack: training data, features, inference input, labels, leakage, drift |
 
-## Step 2: Discover sub-references
+## Confidence
 
-Glob `validation-*.md` in `${CLAUDE_SKILL_DIR}/references/`. Read the first heading of each to extract its title. Build a numbered list.
+| Level | Meaning |
+|-------|---------|
+| Confirmed | The missing or wrong control is visible and the value reaches storage or a decision |
+| Likely | The code is silent, but a framework, ORM or database constraint may cover it; name the check |
+| Possible | Depends on data already stored or inputs not visible; goes under "Needs verification" |
 
-Available references:
-1. **Input** — type/format/sanitization at system entry points
-2. **Schema** — schema-first design, library patterns, anti-proliferation
-3. **Business Rules** — cross-field constraints, state machines, domain limits
-4. **Integrity** — referential integrity, transactions, idempotency, race conditions
-5. **Finance** — monetary precision, compliance, audit trails, duplicate detection
-6. **AI/ML** — feature ranges, missing values, label validation, drift monitoring
-
-## Step 3: Determine scope
-
-User-specified → proceed. Else offer:
-
-1. **Full audit** — all references
-2. **Quick scan** — input + schema + business-rules (universal, all apps)
-3. **Finance audit** — input + schema + business-rules + finance
-4. **AI/ML audit** — input + schema + ai
-5. **Custom** — user picks from the numbered list
-
-## Step 4: Load references
-
-Read chosen `validation-*.md` files from `${CLAUDE_SKILL_DIR}/references/`. Follow each file's grep patterns and checks to audit the codebase.
-
-## Step 5: Execute
-
-Per reference:
-1. Run the grep patterns from the reference
-2. Read matching files to confirm real issues (not false positives)
-3. Check error handling — does invalid data produce a clear error or silently default?
-4. Verify fail-fast: is invalid data rejected before processing, or discovered downstream?
-5. Group identical patterns ("4 routes with no input schema" not 4 separate findings)
-
-## Step 6: Report
-
-```
-Data Validation Audit | Domain: [Finance/AI/General] | Scope: [references run]
-Findings: Critical X | High Y | Medium Z | Low W
-```
-
-Each finding:
-
-```
-**[SEVERITY] Title**
-- Type: [input/schema/business-rule/integrity/finance/ai]
-- Location: `file:line`
-- Risk: [data corruption / security / compliance / model failure / user error]
-- Current: [code or description of the gap]
-- Missing: [what validation is absent]
-- Fix: [implementation approach]
-```
-
-Group by severity (Critical first), then by validation type.
+Check the database schema and migrations before reporting "no validation": a constraint there is a valid control, and its absence is its own finding.
 
 ## Severity
 
-- **Critical** — missing validation that causes data corruption, security breach, compliance violation, or financial error
-- **High** — insufficient validation causing data quality issues, model failures, or repeated user errors
-- **Medium** — weak validation reducing reliability or user experience
-- **Low** — edge case handling, error message quality
+By consequence of bad data getting in:
 
-## Step 7: Offer next steps
+- **Critical:** corrupts or loses data, moves money wrongly, breaks a legal obligation, or lets one tenant's input affect another.
+- **High:** bad data is stored and used (wrong totals, impossible states, duplicates), or a trusted-input assumption is violable from outside.
+- **Medium:** weak or inconsistent validation, poor error messages, drift between layers.
+- **Low:** edge cases and polish. List in one line.
 
-Fix Critical/High? | Add validation library? | Create shared validation utilities? | Add tests for edge cases?
+## Report format
 
-## Principles
+```
+# Data Validation Audit: [project]
 
-1. Validate at system boundaries — API input, file upload, queue consumer, CLI args
-2. Fail fast — reject invalid data immediately with a clear error
-3. Be specific — "Email must contain @ and domain" not "Invalid input"
-4. Trust the type system inside — don't re-validate data the type system guarantees
-5. Log validation failures — monitoring and debugging depend on it
+Domain: [...] | Stack: [...] | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W   (Confirmed a | Likely b | Possible c)
 
-## Skip
+## Entry-point map
+| Entry point | Parsed by | Constraints | On failure | Stored in | DB enforces |
 
-- Re-validating inside functions that only receive already-validated data
-- Validation that exactly duplicates a DB constraint with no better error message
-- Dead code paths that can never receive user input
+## [SEVERITY] Title   (boundary | schema | rule | integrity | finance | ml) · [confidence]
+- Location: `file:line` (+ N other places)
+- What gets through: the concrete bad value and where it ends up
+- Consequence: what breaks, for whom, and when it is noticed
+- Fix: concrete change, at the right layer
+- Verify: a test input, or a read-only check for existing bad data
+
+## Existing-data checks (see below)
+## Needs verification
+```
+
+Group repeated patterns ("7 routes read `req.body` without a schema"). Skip validation that merely repeats a database constraint with no better message, and code that only receives already-validated values.
+
+## Existing data (consent required)
+
+Code shows what the system *accepts from now on*, not what is already stored. For each invariant the code assumes, supply a **read-only** query or script that counts violations (orphans, duplicates, nulls where "never null", out-of-range values, impossible states). Run one only if the user approves that specific command and confirms the target is a safe dev or test copy, not live data. Never run anything that writes. Report counts, not row contents, when rows may hold personal data.
+
+## After the report
+
+Offer: fix Critical and High findings | introduce a schema layer at the boundaries | add the missing database constraints (with a migration plan for existing violations) | add tests with the bad inputs from "Verify". Make no changes until the user picks.

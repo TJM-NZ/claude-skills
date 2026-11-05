@@ -1,37 +1,33 @@
 # Workflow Audit
 
-App workflow analysis — finds tangled user flows, data waterfalls, stale state, logic in the wrong layer, and dead/redundant paths.
+Journey-first audit of how people and data get from start to finish. Maps the product's key journeys, walks each through navigation, state and backend processes (including back, refresh, expiry, double submit and abandon-and-return), and reports dead ends, lost state, redundant or contradictory paths, split sources of truth and processes that can end half-done.
 
-## What It Does
+## Modules
 
-Reviews how users and data move through the app, not code quality or performance. Finds:
+| Module | Covers |
+|--------|--------|
+| `method.md` | Picking and mapping journeys, unhappy-path checklist, evidence rules, handing off |
+| `navigation.md` | Routes, guards and redirect loops, return-to and deep links, back and history, dead ends, redundant entry points, step counts |
+| `state-data.md` | Sources of truth, server vs client state, invalidation, staleness, concurrent edits, forms and drafts, session as state |
+| `backend-workflows.md` | State machines, half-done states, duplicates and ordering, webhooks, expiry, long-running work visibility, operator steps |
+| `frameworks.md` | Optional notes: SPAs, file-routed/SSR frameworks, server-rendered apps, mobile, queues, workflow engines |
 
-- **Routing** — multi-hop redirects, dead routes, guard logic duplicated across pages, forms losing state
-- **Data Flow** — waterfall fetches, siblings re-fetching the same data, client-filtering what the server could return, mutations with no cache invalidation
-- **State** — global state for local concerns, multiple sources of truth, stale derived state
-- **Layering** — business logic in UI components, fetch calls in event handlers, duplicate transform pipelines
-- **Redundancy** — two implementations coexisting, orphaned feature flags, duplicate data paths
+## How it works
 
-## When to Use
+1. Establishes 3-7 key journeys (inferred from routes, README and tests if not given) and states them for correction.
+2. Detects stack and surface (SPA, SSR, mobile, API with workers).
+3. Builds a **journey map**: user-visible steps against route, state, data call and backend process.
+4. Walks each journey including the unhappy paths, confirming each suspicion in code.
+5. Reports findings tagged `DEAD-END`, `LOST-STATE`, `LOOP`, `REDUNDANT`, `STALE`, `SPLIT-TRUTH`, `HALF-DONE` or `HIDDEN`, with severity, confidence, a fix and a way to verify.
 
-- "This flow feels clunky" — routing or navigation complexity
-- "Why is this page slow to load?" — data fetching patterns
-- "Something feels redundant" — duplicate paths or logic
-- Before refactoring a feature area
-- After the app has grown and no one's looked at the big picture
+## Principles
 
-## Severities
+- **Start from what people are trying to do,** then follow it into the code.
+- **Unhappy paths are the audit.** Back, refresh, expiry, double submit and abandon-and-return find most defects.
+- **Smallest change that repairs the journey.** Removing a step is flagged as a product decision.
+- **Say what works.** Clean journeys get a pass; no findings are invented.
+- **Hand off, don't absorb:** performance to `perf-check`, structure and dead code to `refactor`, bugs to `technical-review`, design to `design`, keyboard and focus to `accessibility`, failure mechanics to `resilience`.
 
-- `TANGLE` — unnecessarily complex; will trap future changes
-- `WATERFALL` — sequential async with no dependency reason
-- `STALE` — data that can drift with no recovery path
-- `LEAK` — logic in the wrong layer
-- `DEAD` — unreachable route, orphaned state, unused flow
+## Related
 
-## Output
-
-```
-[SEVERITY] file:line — what's wrong. what compounds. exactly what to do.
-```
-
-Blunt. No hedging. Names the route, quotes the fetch, shows the fix.
+`perf-check` | `refactor` | `technical-review` | `data-validation` | `resilience` | `accessibility` | `testing`

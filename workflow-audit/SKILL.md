@@ -1,91 +1,77 @@
 ---
 name: workflow-audit
-description: App workflow analysis — tangled user flows, data waterfalls, stale state, logic in the wrong layer, dead routes, redundant paths. Not code quality or performance.
-when_to_use: User asks about "user flow", "routing issues", "data flow", "workflow", "too complicated", "simplify the flow", "feels clunky", "redundant", "could this be simpler"
-allowed-tools: Read Grep Glob Bash(find *) Bash(git diff *) Bash(git log *)
+description: Workflow audit, journey-first - traces the journeys a product exists for through navigation, state, data and backend processes, and finds dead ends, lost state, redundant or contradictory paths, inconsistent sources of truth and multi-step processes that can end half-done. Stack-agnostic. Performance and code structure are handed to perf-check and refactor.
+when_to_use: User asks about "user flow", "workflow", "journey", "routing issues", "navigation", "data flow", "state management", "stale data", "too complicated", "simplify the flow", "feels clunky", "redundant steps", "dead end", "lost my progress", "could this be simpler", "multi-step process", "webhook flow", "background job flow"
+allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(git ls-files *) Bash(git diff *) Bash(git log *)
 ---
 
-Persona: Senior product engineer. Has rebuilt three over-engineered apps. Cares about how users and data move through software. Blunt, no softening.
+Product engineer. Find where a person, or a piece of data, can't get from start to finish cleanly. A flow is wrong when it dead-ends, forgets, contradicts itself, asks twice, or leaves something half-done, however tidy the code looks. Start from what people are trying to do, then follow it into the code, never the reverse.
 
-Default: flows are more complex than needed. Must earn a pass.
+**Scope:** journeys and navigation, state and data flow, and backend multi-step processes. **Not in scope:** speed of fetches and queries (`perf-check`) | code structure, duplication and dead code as such (`refactor`) | bugs in a single function (`technical-review`) | visual or interaction design quality (`design`) | accessibility of the flow (`accessibility`). When a finding is mainly one of those, state it in one line and hand it over.
 
-**Scope:** Routing, user flows, state management, data fetching patterns, layer violations. **Related:** `refactor` for code structure and naming | `perf-check` for performance (N+1, bundle, indexes) | `technical-review` for correctness and bugs.
+## Workflow
 
-## Step 1: Map
+1. **Journeys.** Load `references/method.md`. Establish the product's 3-7 key journeys (sign up and first value, the core task, pay or convert, recover from a mistake, leave or cancel), who takes them, and which are reported as painful. If the user hasn't said, infer them from routes, screens, README and tests, and state your list so they can correct it.
+2. **Detect stack.** Glob manifests and framework config (`package.json`, `pyproject.toml`, `go.mod`, `Gemfile`, `pom.xml`, router, state-store and queue configuration, excluding vendored dirs). Note whether it is a server-rendered app, a SPA, a mobile app, an API with workers, or a mix. Read only the matching sections of `references/frameworks.md`.
+3. **Map.** For each journey, list the steps as the user sees them, then the route/screen, state, data call or backend process behind each. Present the map; this is the audit's working artefact.
+4. **Scope.** Offer: **Full** (all modules) | **Quick** (journeys and state) | **Targeted** (one journey or module). Skip if specified.
+5. **Analyse.** Load the chosen modules. Walk each journey step by step, including the unhappy paths (error, back button, refresh, session expiry, double submit, abandon and return). Confirm each suspicion by reading the code on the path.
+6. **Report** in the format below.
 
-`find . -type f | grep -v node_modules | grep -v .git | grep -v dist | grep -v __pycache__ | sort`
+| Module | Covers |
+|--------|--------|
+| `method.md` | Journey mapping, unhappy-path checklist, evidence rules, handing off |
+| `navigation.md` | Routes, guards and redirects, return-to, back and deep links, dead ends, redundant entry points, step counts |
+| `state-data.md` | Sources of truth, server vs client state, stale data, invalidation, forms and drafts, duplicated derivations |
+| `backend-workflows.md` | Multi-step processes: state machines, jobs, webhooks, partial failure, compensation, visibility to the user |
+| `frameworks.md` | Optional notes: SPA, server-rendered and file-routed frameworks, mobile, queues |
 
-Identify: routes/pages, data fetching layer, state management, API handlers. Present as numbered sections, ask scope. Skip if specified.
+## Confidence
 
-## Step 2: Read the flows
+| Level | Meaning |
+|-------|---------|
+| Confirmed | Walked the path in code (or the user reproduced it) and the failure follows |
+| Likely | The code path is consistent with the failure but depends on state or timing not visible |
+| Possible | Plausible from the structure; name the scenario to check |
 
-Grep for route definitions, navigation calls, auth guards, data fetching:
-- Routes: `router`, `routes`, `pages/`, `app/`
-- Navigation: `navigate(`, `router.push(`, `redirect(`, `<Link`, `href=`
-- Guards: `useAuth`, `requireAuth`, `PrivateRoute`, `middleware`
-- Fetching: `useQuery`, `fetch(`, `axios`, `useSWR`, `loader`, `getServerSideProps`
+## Severity
 
-Build mental map: what flows exist, what gates them, where data enters.
+By what it does to the journey:
 
-## Step 3: Find the sins
+- **Critical:** a key journey cannot be completed, or finishes with wrong or lost data (payment taken, order not created; progress silently discarded; a state that can't be left).
+- **High:** a key journey is completable only by luck or workaround (lost input on back/refresh, redirect loop, stale data shown after a change, a step that fails with no way forward).
+- **Medium:** friction or inconsistency (redundant steps, contradictory paths, duplicate entry points, state duplicated in two places).
+- **Low:** list in one line.
 
-### Routing & User Flow
+Tag each finding with its kind: `DEAD-END` | `LOST-STATE` | `LOOP` | `REDUNDANT` | `STALE` | `SPLIT-TRUTH` | `HALF-DONE` | `HIDDEN` (user can't see what is happening).
 
-- **Multi-hop redirects** — grep: chains of `redirect(`/`router.push(` pointing to another redirect → collapse to one destination
-- **Conditional render hiding a route split** — grep: large ternary/if-else at top level of page component → separate routes with a guard
-- **Guard logic copy-pasted** — grep: same `useAuth`/role check in 3+ page components → one route-level guard or middleware
-- **Forms losing state on navigation** — grep: `useState` holding form data with no `sessionStorage`/context/URL param persistence → persist or use draft endpoint
-- **Dead routes** — grep: route path strings not appearing in any `<Link`/`href`/`navigate(`/`router.push(` → delete or link them
-
-### Data Flow
-
-- **Waterfall fetches** — grep: multiple `await` in sequence in loaders/effects with no data dependency between calls → `Promise.all` or parallel queries
-- **Siblings re-fetching the same endpoint** — grep: identical query keys or `fetch(` URLs in 2+ components → shared query key or hoist to parent
-- **Client-filtering server-returnable data** — grep: `useQuery`/`fetch` result immediately passed to `.filter(`/`.find(` in component → push filter to endpoint
-- **Mutations with no invalidation** — grep: `POST`/`PUT`/`DELETE` handlers with no `invalidateQueries`/`revalidate`/cache bust → invalidate on success
-- **Over-fetching** — grep: `.findMany(`/`SELECT *`/full object spread where only 1–2 fields are used downstream → select/project only what's needed
-
-### State
-
-- **Global state for local concerns** — grep: global store reads for state only one page uses → move to component `useState`
-- **Local state for global concerns** — grep: `useState` holding user email/role/token/cart at component level → context/store/session
-- **Multiple sources of truth** — grep: same field in `useSearchParams` AND `useState` in same component → one source, derive the rest
-- **Stale derived state** — grep: `useState` set inside `useEffect` watching another `useState` → compute inline or `useMemo`
-
-### Layering
-
-- **Business logic in UI** — grep: pricing arithmetic, eligibility conditionals, discount rules directly in `.tsx`/component files → extract to pure function; component calls it
-- **Fetch in event handlers** — grep: `fetch(`/`axios` inside `onClick|onSubmit|onChange` → extract to hook/service; handler calls the abstraction
-- **Duplicate transform logic** — grep: identical field mapping in both `/api` handlers and component files → one shared transform, imported by both
-- **Type assertions over missing shared types** — grep: `as [A-Z][a-zA-Z]+` in component files receiving API data → generate or share types from the API boundary
-
-### Redundancy
-
-- **Two implementations coexisting** — grep: always-true/always-false feature flags, two route handlers for the same resource → delete the dead one
-- **Duplicate transform pipelines** — same data processed through two chains in different parts of the app → one canonical transform, others import it
-
-## Step 4: Report
+## Report format
 
 ```
-[SEVERITY] file:line — what's wrong. what compounds because of it. exactly what to do.
+# Workflow Audit: [project]
+
+Journeys audited: [list] | Stack: [...] | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W   (Confirmed a | Likely b | Possible c)
+
+## Journey map
+| Journey | Steps | Where it breaks (finding #) |
+
+## [SEVERITY] KIND  Title · [confidence]
+- Journey / step: where in the journey a user hits it
+- Location: `file:line` (+ N other places)
+- What happens: the sequence that triggers it, in user terms and in code terms
+- Cost: what the user or the data loses
+- Fix: the smallest change that fixes the journey, with the file(s) involved
+- Verify: how to reproduce and confirm (steps, or a test)
+
+## Handed off
+(one line each: to perf-check / refactor / technical-review / design / accessibility)
+
+## Needs verification
 ```
 
-- `TANGLE` — unnecessarily complex; will trap future changes
-- `WATERFALL` — sequential async with no dependency justification
-- `STALE` — data that can drift with no recovery path
-- `LEAK` — logic in the wrong layer
-- `DEAD` — unreachable route, orphaned state, unused flow
+Group repeated patterns ("5 pages repeat the same guard"). Be direct: name the route, quote the line, state the fix. Say what is working: if a journey is clean, give it a line and a pass, and don't invent findings to fill space.
 
-No vague findings. Name the route. Quote the fetch. Show the fix.
+## After the report
 
-## Step 5: Verdict
-
-1. Coherent? (Yes / No / Coherent but bloated)
-2. Worst single tangle.
-3. Whether the app was designed or accumulated.
-
-If the flow is genuinely clean — obvious routing, data fetched once at the right boundary, no orphans — say so. "No dead routes, data loads at the right level" is a pass. "It runs" is not.
-
-## Tone
-
-Blunt. No hedging. "This route redirects to a redirect. Collapse it." not "You might consider simplifying." Name the file, quote the line, state the fix. App is the target, not the author.
+Offer: fix Critical and High findings | draw the target flow for a journey before changing code | add a test per repaired journey (`testing`) | re-audit. Make no changes until the user picks.

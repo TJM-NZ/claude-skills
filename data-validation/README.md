@@ -1,112 +1,36 @@
 # Data Validation
 
-Comprehensive data validation framework for ensuring data integrity, quality, and correctness. Specialized focus on finance (accuracy, compliance) and AI/ML (data quality, model reliability) systems.
+Audit of how data enters, is checked and stays consistent. Maps every entry point (requests, imports, third-party responses, queues, model output), checks it is parsed into a typed value or rejected clearly, then checks business rules, database constraints and stored-data integrity. Optional finance and ML packs.
 
-## What It Does
+## Modules
 
-Systematic validation framework that identifies missing validations, weak constraints, and data quality issues across:
+| Module | Covers |
+|--------|--------|
+| `method.md` | Entry-point map, validation layers, failure behaviour, existing-data checks |
+| `boundaries.md` | Parsing and constraints for requests, imports, files, third-party and model output; time, units, text |
+| `schemas.md` | One source of truth, strict vs lenient parsing, create/update/read schemas, coercion traps |
+| `business-rules.md` | Cross-field rules, state transitions, uniqueness, limits, where rules live |
+| `integrity.md` | Database constraints, transactions, races, idempotency, deletes and orphans, derived data |
+| `finance.md` | Pack: money representation, rounding, currency, duplicate payments, audit trail, reconciliation |
+| `ml-data.md` | Pack: training data, serving validation, skew, leakage, drift, embeddings |
 
-- **Schema Validation** - Type checking, required fields, structure
-- **Data Quality** - Completeness, accuracy, consistency, timeliness
-- **Constraint Validation** - Range checks, length limits, enums
-- **Format Validation** - Dates, emails, URLs, phone numbers, regex
-- **Business Rules** - Domain-specific logic, cross-field validation
-- **Statistical Validation** - Outliers, distributions, anomalies (AI/ML)
-- **Input Sanitization** - XSS prevention, SQL injection, input cleaning
-- **Referential Integrity** - Foreign keys, uniqueness constraints
+## How it works
 
-## When to Use
+1. Establishes what the data is and what a wrong value costs.
+2. Detects stack, validation library, database and domain.
+3. Builds an **entry-point map**: parser, constraints, failure behaviour, storage, and whether the database enforces it.
+4. Runs Full, Quick or Targeted scope; reads the code and the schema and migrations.
+5. Reports findings with severity and confidence (Confirmed, Likely, Possible), plus read-only queries for checking existing data.
 
-- Building finance applications (transaction validation, compliance)
-- Developing AI/ML systems (training data quality, feature validation)
-- API input validation review
-- Form/user input handling
-- Data pipeline quality checks
-- Compliance/audit requirements
+## Principles
 
-## Domain-Specific Focus
+- **Parse at the boundary, trust the type inside.** Missing boundary parsing is the finding; re-validation deep inside is noise.
+- **The database is the last line.** Invariants belong there as constraints, with friendly checks above.
+- **Fail loudly, specifically.** Silent defaults (`NaN` to `0`, parse error to `null`) are bugs.
+- **Third-party and model output is untrusted input.**
+- **Existing data is checked only with consent,** using read-only queries, on a safe copy, reporting counts rather than rows.
+- Injection and exploitation belong to `security-audit`; this skill owns correctness and consistency.
 
-### Finance
-- Decimal precision (never float for money)
-- Range validation (negative amounts, date ranges)
-- Audit trails (who validated, when)
-- Compliance rules (regulatory requirements)
-- Idempotency (duplicate transaction detection)
+## Related
 
-### AI/ML
-- Feature ranges match training data
-- Missing value handling strategies
-- Outlier detection thresholds
-- Data type consistency (categorical vs continuous)
-- Label validation
-- Dataset balance checks
-
-### General
-- Type safety leveraging type systems
-- Required vs optional fields
-- Input sanitization (security)
-- Business rule enforcement
-- User-friendly error messages
-
-## Approach
-
-1. **Understand context** - Identify domain (finance/AI/general)
-2. **Discover validation types** - Map to relevant validation frameworks
-3. **Execute review** - Find gaps, anti-patterns, missing validations
-4. **Assess risk** - Critical (data corruption) to Low (edge cases)
-5. **Provide fixes** - Specific implementations with test strategies
-
-## Output Format
-
-```
-**[SEVERITY] Validation Gap/Issue**
-- Type: [schema/quality/constraint/format/business/statistical]
-- Location: `file:line`
-- Risk: [data corruption/security/compliance/model failure]
-- Current: [code showing issue]
-- Missing: [what validation is absent]
-- Fix: [implementation with code]
-- Test: [verification strategy]
-```
-
-## Example Usage
-
-```bash
-/data-validation
-```
-
-Options:
-1. Full Validation Audit (all types)
-2. Input Validation (schema + format + sanitization)
-3. Data Quality Check (quality + statistical + integrity)
-4. Finance Validation (precision, compliance, audit)
-5. AI/ML Validation (quality + statistical + features)
-
-## Validation Principles
-
-1. **Validate early** - At system boundaries (API, file upload, forms)
-2. **Fail fast** - Reject invalid data immediately with clear errors
-3. **Be specific** - "Email must contain @ and domain" not "Invalid input"
-4. **Trust nothing** - Validate internal data at critical points
-5. **Use type systems** - Leverage static typing
-6. **Test validation** - Unit tests for edge cases
-7. **Log failures** - For monitoring and debugging
-
-## Common Anti-Patterns Detected
-
-- Validating too late (after processing)
-- Swallowing validation errors
-- Generic error messages
-- Client-side only validation
-- Trusting internal data without validation
-- Missing decimal precision in financial calculations
-- No outlier detection in ML pipelines
-
-## For Employers
-
-Demonstrates:
-- Understanding of data integrity requirements in finance/AI
-- Systematic approach to quality assurance
-- Security awareness (input sanitization, injection prevention)
-- Compliance mindset (audit trails, regulatory requirements)
-- Knowledge of ML data quality impact on model performance
+`security-audit` | `resilience` | `api-design` | `testing` | `observability`
