@@ -76,7 +76,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `documentation` | Documentation audit + writing — README completeness, inline comment quality, API reference docs |
+| `documentation` | Documentation audit, writing and upkeep — docs map by reader, accuracy against code, README, reference, guides and runbooks, decision records, agent files |
 
 ### Dependencies
 
@@ -160,7 +160,7 @@ ln -s ~/claude-skills/retention-audit retention-audit
 /de-slop              # Audit for AI slop, recommend fixes
 /auth-design          # Design or review authentication and authorization
 /retention-audit      # Audit activation, re-engagement and manipulation risk
-/documentation        # Audit or write README, inline docs, API docs
+/documentation        # Audit, write or maintain docs (README, reference, guides, ADRs, agent files)
 /dep-audit            # Audit CVEs, outdated packages, unused deps, licenses
 ```
 

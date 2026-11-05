@@ -1,114 +1,93 @@
 ---
 name: documentation
-description: Documentation quality audit and writing — README completeness, inline comment quality, API reference docs. Finds gaps in existing docs or writes missing documentation.
-when_to_use: User mentions "documentation", "readme", "write docs", "document this", "missing docs", "api docs", "doc quality", "inline comments", "openapi", "swagger docs", "env var docs", "document the API"
-allowed-tools: Read Glob Grep Bash Write
+description: Documentation audit, writing and upkeep - starts from who needs which answers (new contributor, operator, API consumer, user, coding agent), maps the docs that exist, checks them against the code for accuracy, and finds what is missing, misplaced or stale. Writes README, guides, reference, decision records, runbooks and agent files on approval, marking anything the code cannot prove. Stack-agnostic.
+when_to_use: User mentions "documentation", "docs", "readme", "write docs", "document this", "missing docs", "outdated docs", "stale docs", "api docs", "doc quality", "inline comments", "docstrings", "jsdoc", "env var docs", "onboarding docs", "runbook", "ADR", "architecture doc", "changelog", "migration guide", "CLAUDE.md", "AGENTS.md", "llms.txt"
+allowed-tools: Read Glob Grep Write Bash(find *) Bash(git rev-parse *) Bash(git ls-files *) Bash(git log *) Bash(git status *)
 ---
 
-Dual mode: **audit** existing documentation for gaps and quality issues, or **write** missing documentation. In write mode, present what will be written for approval before touching files.
+Technical writer and docs reviewer. Documentation is a product with readers and a failure mode: it is wrong, missing, or unfindable, and the cost lands on whoever is stuck. Judge each doc by what a specific reader can do after reading it, and whether it is still true. Write only what the code, config or the user can support.
 
-**Related:** `api-design` for API structure decisions before documenting | `technical-review` for code quality issues including bad comments.
+**Scope:** README and onboarding, guides and tutorials, reference (including API and config), code comments and docstrings, decision records and architecture notes, runbooks and troubleshooting, changelogs and migration guides, agent-facing files, and how docs stay current. **Not in scope:** designing an API contract (`api-design`), judging whether comments hide bad code (`technical-review`, `refactor`), marketing copy (`copywrite`), SEO of public docs (`seo-audit`). Where a finding belongs there, name it and hand it over.
 
----
+## Workflow
 
-## Step 1: Detect stack and find doc tooling
+1. **Mode and readers.** Load `references/method.md`. Establish the mode: **Audit** (find gaps and inaccuracies), **Write** (produce specific docs), **Maintain** (make docs stay true: owners, checks, CI). Then the readers: who opens these docs, what are they trying to do, and what happens when they can't (a blocked hire, an outage handled wrongly, an integration that never ships).
+2. **Detect.** Glob manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, and so on), doc locations (`README*`, `docs/`, `doc/`, `*.md`, `openapi.*`, `CHANGELOG*`, `CONTRIBUTING*`, `ADR`/`decisions` folders, wiki exports, `AGENTS.md`, `CLAUDE.md`), doc generators and CI. Note project type: application, library, CLI, internal service, monorepo, API, data/ML pipeline. See `references/frameworks.md`.
+3. **Build the docs map.** For every doc found: audience, type (tutorial, how-to, reference, explanation, decision, operational), owner if any, last meaningful change (`git log`), and whether the code it describes changed since. Add the docs that **should** exist for this project type and readers but don't. The map drives the findings.
+4. **Scope.** Offer: **Full** | **Quick** (README, setup, config) | **Targeted** (one doc type or area). Skip if specified.
+5. **Verify.** Load the chosen modules. Compare docs to code, not to other docs: commands, paths, env vars, endpoints, flags, versions, links, examples. Static checks first; running a quick start, build or example needs the user's approval per command and a safe location (`method.md`).
+6. **Report or write** in the formats below. Write mode shows the outline and draft first and writes files only after approval.
 
-```bash
-# README presence and size
-find . -maxdepth 2 -iname "readme*" | grep -v node_modules | grep -v .git
-wc -l README.md 2>/dev/null || echo "no README.md found"
+| Module | Covers |
+|--------|--------|
+| `method.md` | Readers, the docs map, doc types (Diataxis as a lens), verification techniques, evidence rules, write-mode rules |
+| `readme.md` | What a README is for by project type, essential content, accuracy checks, what to leave out |
+| `reference-and-api.md` | Reference docs, API and config documentation, errors, auth, limits, examples, deprecations |
+| `code-comments.md` | Comments that earn their place, docstrings for public interfaces, TODO hygiene |
+| `guides-and-ops.md` | Tutorials, how-tos, troubleshooting, runbooks, changelogs, migration guides |
+| `decisions-architecture.md` | Decision records, architecture overviews, diagrams that stay true |
+| `agent-docs.md` | AGENTS.md / CLAUDE.md / llms.txt style files for coding agents |
+| `maintenance.md` | Docs-as-code, link and snippet checks, ownership, review triggers, deletion |
+| `frameworks.md` | Optional: generators and conventions per ecosystem, monorepos |
 
-# Existing documentation structure
-find . -maxdepth 3 -type d -name "docs" -o -name ".docs" -o -name "documentation" | grep -v node_modules | grep -v .git
-find . -maxdepth 2 -name "openapi.*" -o -name "swagger.*" | grep -v node_modules | grep -v .git
+## Confidence
 
-# Project type markers
-ls package.json pyproject.toml Cargo.toml go.mod 2>/dev/null
-cat package.json 2>/dev/null | grep -E '"name"|"description"|"main"|"scripts"' | head -10
+| Level | Meaning |
+|-------|---------|
+| Verified | Compared with the code or config, or run with approval, and found wrong or confirmed missing |
+| Likely | The doc and code disagree on the surface; behaviour not confirmed (generated code, runtime config) |
+| Unverified | Cannot be checked from the repo (hosted wiki, external dashboards, tribal knowledge). Goes under "Needs verification" |
 
-# Route count (for API docs gap estimation)
-grep -rn "router\.\|app\.get\|app\.post\|app\.put\|app\.patch\|app\.delete\|@Get\|@Post\|@Put\|@Patch\|@Delete" --include="*.ts" --include="*.py" 2>/dev/null | grep -v "test\|spec" | wc -l
+A doc that cannot be verified is not reported as wrong; it is reported as unverified, with who can confirm it.
 
-# JSDoc/docstring presence
-grep -rn "/\*\*\|\"\"\"" --include="*.ts" --include="*.py" 2>/dev/null | wc -l
+## Severity
+
+By what the reader loses:
+
+- **Critical:** a reader cannot get started or does something harmful by following the docs (setup that fails, a destructive command without warning, a runbook step that is wrong, secrets in docs).
+- **High:** a routine question needs source code or a colleague (undocumented required config, auth, errors, deployment, rollback), or docs contradict the code.
+- **Medium:** slows people down (stale examples, missing troubleshooting, undocumented decisions, orphaned TODOs).
+- **Low:** polish. List in one line.
+
+## Audit report
+
+```
+# Documentation Audit: [project]
+
+Type: [...] | Readers: [...] | Scope: [...]
+Findings: Critical X | High Y | Medium Z | Low W   (Verified a | Likely b | Unverified c)
+
+## Docs map
+| Doc | Audience | Type | Owner | Last changed | Matches code? |
+
+## Missing for these readers
+| Reader | Needs to be able to | Doc that should exist |
+
+## Findings
+### [Severity] [Title]   (Verified | Likely | Unverified)
+Doc: file:line   Code: file:line
+Reader impact: who is blocked and how
+Fix: specific change (the wording, the file to add)
+
+## Needs verification
+## What a newcomer would still have to learn from the source
 ```
 
-## Step 2: Determine scope
+End with that last section. If the answer is "nothing routine", say the docs are complete for these readers.
 
-Ask in one message:
+## Write mode rules
 
-**What should I focus on?**
+- Outline first (sections, audience, what is deliberately left out), then a draft for anything significant, then write on approval.
+- **Document only what the code, config, tests or the user show.** Where meaning, intent or procedure is inferred, mark it `TODO(verify): ...` in the draft and list it under open questions. Never fill a gap with a plausible guess, especially for config meanings, business rules, deployment, security and recovery steps.
+- Prefer updating an existing doc to creating a parallel one; keep one source of truth and link to it.
+- Match the project's existing doc style, language and tooling.
+- After writing, list what was written, what was left out and why, and the open questions.
 
-- **A) Full audit** — README quality, inline docs, API reference, environment variable docs
-- **B) README only** — Is this project's README complete and accurate?
-- **C) Inline docs** — Are the right things commented? What's missing, what's noise?
-- **D) API documentation** — OpenAPI spec quality, endpoint coverage, auth/error docs
-- **E) Write mode** — Generate specific documentation (README / JSDoc / OpenAPI spec)
-- **F) Custom** — describe scope
+## Principles
 
----
-
-## Step 3: Load reference files
-
-```
-documentation/references/docs-readme.md      — README completeness and quality
-documentation/references/docs-inline.md      — Inline comments and JSDoc/docstrings
-documentation/references/docs-api.md         — API reference docs and OpenAPI
-```
-
-Load all three for a full audit. For scoped runs, load only the relevant reference(s):
-- README only → `docs-readme.md`
-- Inline docs → `docs-inline.md`
-- API docs → `docs-api.md`
-- Write mode → load the reference for the doc type being written
-
----
-
-## Step 4: Execute
-
-### Audit mode
-
-Run the grep patterns from each loaded reference. For each area audited:
-
-1. **README** — check presence, completeness (6 required sections), quality (accuracy, env vars, examples)
-2. **Inline docs** — find undocumented public APIs, magic values without explanation, TODOs without context, `as any` / `# type: ignore` hiding complexity
-3. **API docs** — check OpenAPI spec exists and is current, count undocumented routes, verify auth and error docs
-
-For each finding:
-- State the gap clearly — what's missing or wrong
-- Explain the impact — who is blocked by this and how long it costs them
-- Recommend the fix — specific, not generic ("add a `DATABASE_URL` entry to `.env.example`" not "document env vars")
-
-Group findings by severity:
-
-**Critical** — blocks a new developer from running the project at all (no README, no setup instructions, no env var docs)
-**High** — forces a developer to read source code to answer a routine question (no API docs, no auth documentation, undocumented required config)
-**Medium** — slows down maintainers and contributors (orphaned TODOs, missing JSDoc on public library functions, no error documentation)
-**Low** — quality and future-proofing issues (marketing copy in README, comments that restate the code, no rate limit docs)
-
-### Write mode
-
-Before writing any file:
-
-1. Outline the documentation structure and ask for approval
-2. Present draft content for significant files (README, OpenAPI spec) before writing
-3. For JSDoc / docstrings: show a summary of what will be added and ask for confirmation
-
-Write files only after approval. Do not add documentation that restates the code — only document the non-obvious.
-
-If writing a README from scratch, read the key project files first:
-```bash
-cat package.json pyproject.toml 2>/dev/null
-find . -maxdepth 2 -name "*.env.example" -o -name "docker-compose.yml" | grep -v node_modules | head -5
-ls src/ app/ lib/ 2>/dev/null | head -20
-```
-
----
-
-## Step 5: Report
-
-For **audit mode** — a prioritized list of documentation gaps, grouped by severity, each with a specific recommendation.
-
-For **write mode** — confirmation of what was written, with a summary of the key decisions made (what was documented and what was intentionally left out).
-
-End with: what a new developer would still have to discover by reading source code after these docs exist. If the answer is "nothing routine" — the documentation is complete.
+- **Reader first.** A doc without a named reader and task is a candidate for deletion or merging.
+- **Accuracy over completeness.** A wrong doc is worse than a missing one; it spends trust.
+- **Put each thing in one place,** and link. Duplicated docs diverge.
+- **Write the why and the non-obvious;** let code, types and names carry the what.
+- **Docs need owners and checks,** or they rot. A doc nothing verifies is a doc waiting to be wrong.
+- **Don't ship secrets, internal hostnames or personal data** in docs, examples or screenshots.
