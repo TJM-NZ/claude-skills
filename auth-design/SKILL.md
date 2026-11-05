@@ -1,85 +1,94 @@
 ---
 name: auth-design
-description: Design authentication and authorization architecture before writing code — asks discovery questions, outputs entity model, permission matrix, auth flows, protected routes, and managed provider recommendation. Use at the start of any new webapp that needs auth.
-when_to_use: User is starting a new webapp and needs to design auth, mentions "authentication", "login", "auth model", "workspace", "multi-tenant", "roles", or asks how to structure auth before building.
-allowed-tools: Read
+description: Authentication and authorization design and review - starts from what is being protected and from whom, then produces a spec for approval (entity and tenancy model, permission matrix, sign-in and recovery flows, session and token strategy, protected routes, build-vs-buy criteria). Reviews an existing auth setup against the same rules. Provider-neutral. No code until approved.
+when_to_use: User mentions "authentication", "authorization", "login", "sign in", "auth model", "roles", "permissions", "RBAC", "multi-tenant", "workspace", "organisation", "invite", "SSO", "SAML", "OAuth", "OIDC", "passkeys", "MFA", "session", "JWT", "refresh token", "API keys", "password reset", "account recovery", or asks how to structure auth before building or whether an auth setup is sound
+allowed-tools: Read Grep Glob Bash(find *) Bash(git rev-parse *) Bash(git ls-files *)
 ---
 
-Output a design spec only — no code. Preferred providers: Clerk, Better Auth, Supabase Auth.
+Identity and access designer. Auth failures are rarely in the login form; they are in recovery flows, tenant scoping, stale permissions, long-lived tokens and the one endpoint that forgot to check. Design from what must be protected and who the attackers and mistakes are, then choose mechanisms. Produce a spec the user can approve, or a review of what exists. **Write no implementation code.**
 
-## Phase 1: Discovery
+**Scope:** who the actors are, how they prove identity, how access is decided and enforced, how sessions and tokens live and die, how accounts are recovered and removed, tenancy, and whether to build or buy. **Not in scope:** exploit hunting in code (`security-audit`), API object/property rules in detail (`api-design/api-security.md`), request validation (`data-validation`), login-form accessibility (`accessibility`). State the requirement and hand off.
 
-Ask these in one message:
+## Workflow
 
-1. **Auth pattern**
-   - A) Simple — users only, no org hierarchy
-   - B) Single-tenant — one shared workspace for all users
-   - C) Multi-tenant — users belong to one or more orgs/workspaces
-   - D) Multi-tenant + teams — workspaces contain sub-groups
+1. **Mode.** New design, or review of existing auth (auth code, provider config or middleware exists in the repo). Review mode is read-only.
+2. **Context.** Load `references/method.md`. Establish what is protected and what a breach costs, who the actors are (visitors, users, admins, organisations, services, support staff), and the tenancy model. Ask only what the repo can't answer.
+3. **Detect (review mode).** Glob manifests and config for auth libraries, providers, session or JWT handling, middleware, policy files and database schemas (see `references/frameworks.md`). Build an **access map**: actors, how each authenticates, where identity is established, where each protected resource decides access, and which routes or jobs enforce nothing.
+4. **Scope.** Offer: **Full** | **Quick** (model, authentication, sessions) | **Targeted** (a module or flow: recovery, tenancy, tokens). Skip if specified.
+5. **Design or analyse.** Load the chosen modules. For a new design record each decision with its reason; for a review cite file and flow.
+6. **Output** in the format below and wait for approval before any code.
 
-2. **Sign-in methods** (can be multiple): email+password, magic link, OAuth (which providers?), SSO/SAML
+| Module | Covers |
+|--------|--------|
+| `method.md` | Discovery, threat model, design order, review workflow, spec template, evidence rules |
+| `model.md` | Actors, entities, tenancy, authorization models, permission matrix, enforcement points, invitations, admin and support access |
+| `authentication.md` | Sign-in methods, passwords, passkeys, MFA, recovery, enumeration, account linking, lifecycle |
+| `sessions-tokens.md` | Sessions vs tokens, cookies, lifetime and revocation, OAuth/OIDC hygiene, API keys, service identity |
+| `providers.md` | Build vs buy, criteria for evaluating any provider or library, migration and exit |
+| `frameworks.md` | Optional: where auth lives per stack, middleware pitfalls, SSR and SPA notes |
 
-3. **Roles**: none | admin/member | named roles (list them) | per-resource permissions
+## Confidence (review mode)
 
-4. **Special requirements**: public content, invite-only signup, email domain restriction, MFA, API keys
+| Level | Meaning |
+|-------|---------|
+| Confirmed | The gap is visible in code or config and reachable by the stated actor |
+| Likely | Pattern suggests a gap; a provider setting, gateway or database policy may cover it. Name the check |
+| Possible | Depends on settings or data not visible. Goes under "Needs verification" |
 
-5. **Stack**: Next.js App Router | Remix | Express + separate frontend | other
+## Severity (review mode)
 
----
+- **Critical:** account takeover, cross-tenant access, or privilege escalation reachable by an ordinary actor.
+- **High:** a control exists but is bypassable or stale (permissions that don't update, tokens that can't be revoked, recovery weaker than login).
+- **Medium:** weak policy or missing defence in depth.
+- **Low:** polish and hardening. List in one line.
 
-## Phase 2: Spec
+## Output format
 
-### Entity Model
+```
+# Auth Design: [name]   (design | review)
 
-Text ER diagram. Only include entities this pattern actually needs.
+Assets: [...] | Actors: [...] | Tenancy: [none|single|multi|multi+teams]
+Decisions: [n] | Open questions: [n]
 
-Reference shapes:
-- A: `User — Session`
-- B: `User(role: admin|member) — Session`
-- C: `User <─ Membership(role) ─> Workspace — Invitation(email, role, expires_at)`
-- D: C + `Workspace <─ Team <─ TeamMembership(role) ─> User`
+## Threat model (short)
+| Threat | Actor | Impact | Mitigation in this design |
 
-List key fields per entity.
+## Decisions
+| Area | Decision | Reason | Alternative rejected |
 
-### Permission Matrix
+## Entity model
+[text ER diagram with key fields]
 
-Table: roles × actions. Columns = the app's actual resources. Mark ✓ / —.
-Always include: view content, invite users, manage roles, delete workspace, billing.
-Flag if per-resource permissions are needed — note this requires an ACL table and is significantly more complex.
+## Permission matrix
+[roles x actions, on the app's real resources]
 
-### Auth Flows
+## Flows
+[sign up, sign in, sign out, recovery, invite, switch workspace, role change, MFA - as relevant]
 
-Step-by-step for each relevant flow. Always include: sign up, sign in, sign out.
-Add if applicable: invite flow, workspace creation, workspace switching, team management, role change, MFA.
+## Sessions and tokens
+[mechanism, lifetime, rotation, revocation]
 
-### Protected Routes
+## Protected routes / resources
+| Route or resource | Who | Rule | Enforced where |
 
-| Route | Auth required | Min role | Notes |
-|-------|--------------|----------|-------|
+## Provider / build decision
+[criteria applied; recommendation with the trade-offs]
 
-Multi-tenant flag: **every data query must scope to the active workspace via session, not URL alone** — most common multi-tenant bug.
+## Findings (review mode)
+### [Severity] [Title]   (Confirmed | Likely | Possible)
+Where: file:line or flow
+Attack or failure: ...
+Fix: ...
 
-### Provider Recommendation
+## Open questions / needs approval
+```
 
-Decision guide:
-- A/B → Better Auth or Supabase Auth (no org features needed)
-- C → Clerk (orgs, invitations, switching built-in)
-- D → Clerk (if teams GA) or Better Auth org plugin
+## Principles
 
-Stack notes:
-- Next.js App Router: all three work; Clerk has best middleware integration
-- Remix: Better Auth adapter is solid; Clerk works; Supabase is more manual
-- Express + separate frontend: Better Auth most flexible
-
-Output: what it handles natively, what needs custom logic, one key gotcha for this pattern + provider.
-
----
-
-## Phase 3: Flag Anti-patterns
-
-Check and call out any that apply:
-- Roles in JWT → role changes don't take effect until token expiry; use server-side lookup
-- URL-only workspace scoping → always verify membership server-side, not from `:workspaceId` alone
-- Shared sessions across workspaces → active workspace must be session state, not client state
-- Invitation tokens with no expiry → must be single-use and time-limited
-- Per-resource permissions added late → design the policy table now if likely needed; retrofitting is expensive
+- **Threat model first.** Mechanisms follow from who you defend against; "use JWT" is not a threat model.
+- **Authentication proves who; authorization decides what.** Keep them separate, and enforce authorization on the server at the object, every time.
+- **Recovery is part of login.** The weakest way into an account is the real strength of the account.
+- **Deny by default, scope from the session.** Never trust tenant or role claims from the client.
+- **Everything that grants access can be revoked,** and you know how fast.
+- **Prefer proven components** over custom cryptography or protocols; choose build vs buy by criteria, not brand.
+- **Cite standards accurately.** NIST SP 800-63B (Rev 4), OWASP cheat sheets, RFC 9700 (OAuth security BCP) and WebAuthn are the anchors; drafts are labelled as drafts and unverified specifics are marked "verify".

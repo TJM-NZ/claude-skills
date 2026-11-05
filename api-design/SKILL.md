@@ -1,200 +1,83 @@
 ---
 name: api-design
-description: Design or review a REST API — resource naming, HTTP method semantics, response shapes, error contracts, pagination, versioning, and auth integration. Outputs a spec for approval before any code is written.
-when_to_use: User mentions "API design", "design an API", "REST API", "API contract", "endpoint design", "API review", "API conventions", "naming endpoints", "response format", "API versioning"
-allowed-tools: Read Grep Glob
+description: API design and review - starts from who consumes the API and what they must be able to rely on, then produces a spec for approval (resources, methods, status codes, response and error shapes, pagination, idempotency, concurrency, versioning and deprecation, authorization of objects and properties). Reviews an existing API against the same rules. REST/HTTP first, with a guide to when another style fits. No code until approved.
+when_to_use: User mentions "API design", "design an API", "REST API", "API contract", "endpoint design", "API review", "API conventions", "naming endpoints", "response format", "error format", "pagination", "API versioning", "idempotency", "webhooks", "OpenAPI", "breaking change", "deprecate an endpoint"
+allowed-tools: Read Grep Glob Bash(find *) Bash(git rev-parse *) Bash(git ls-files *)
 ---
 
-Output a design spec only — no code. Produces an endpoint table, request/response shapes, error contract, and versioning decision for the user to approve.
+API designer. An API is a promise to people you can't easily call and ask to change. Design for the consumer's worst day (a timeout mid-request, a retry, a page that shifts, a field that changes type) and for the day you must change it. Produce a spec the user can approve, or a review of what exists. **Write no implementation code.**
 
-**Related:** `auth-design` for authentication and protected route design | `data-validation` for request schema validation patterns | `security-audit` for API security review.
+**Scope:** resource and operation design, contracts, errors, pagination, idempotency and concurrency, versioning and deprecation, webhooks and async operations, object- and property-level authorization rules. **Not in scope:** login, sessions and roles are `auth-design`; request validation internals are `data-validation`; exploit-level review is `security-audit`; retries and timeouts inside the service are `resilience`. State the rule an API needs and hand off the rest.
 
----
+## Workflow
 
-## Phase 1: Discovery
+1. **Mode.** New design, or review of an existing API (routes exist in the repo or an OpenAPI file is provided). Review mode is read-only: map what exists, then compare it to the rules below.
+2. **Context.** Load `references/method.md`. Establish who consumes the API (own frontend, partners, the public, other services), how long clients live (a web app redeploys with the server; a mobile app or partner integration does not), and what a failed or repeated call costs (money, data, a user's trust).
+3. **Detect.** In review mode, glob for route definitions, OpenAPI/Swagger/AsyncAPI/GraphQL schema files and API tests (`references/frameworks.md` lists where frameworks keep them). Build an **endpoint inventory**: method, path, auth, request and response schema, status codes, pagination, side effects. The inventory is the artefact the review works from.
+4. **Scope.** Offer: **Full** (all modules) | **Quick** (resources, contracts, errors) | **Targeted** (a module or one endpoint family). Skip if specified.
+5. **Design or analyse.** Load the chosen modules. For a new design, make each decision explicit with its reason; for a review, cite the endpoint and the rule.
+6. **Output** in the format below, then wait for approval. Offer an OpenAPI 3.1 file afterwards; writing it needs the user's go-ahead.
 
-Ask these in one message:
+| Module | Covers |
+|--------|--------|
+| `method.md` | Consumer-first discovery, review workflow, spec template, evidence rules |
+| `resources.md` | Resource modelling, naming, method semantics, status codes, IDs, when REST is the wrong tool |
+| `contracts.md` | Response shapes, field conventions (time, money, enums, null), errors (RFC 9457), pagination, filtering, partial updates |
+| `reliability.md` | Idempotency keys, optimistic concurrency, rate limits, long-running operations, webhooks, caching |
+| `evolution.md` | Breaking vs compatible changes, versioning options, deprecation and sunset, OpenAPI as the contract |
+| `api-security.md` | Object-level and property-level authorization, mass assignment, resource limits, what the spec must state |
+| `frameworks.md` | Optional: where routes and schemas live, OpenAPI tooling, per-framework notes |
 
-1. **API type**
-   - A) Internal only — consumed by your own frontend/apps
-   - B) External / partner-facing — third-party developers consume it
-   - C) Public — open to anyone
+## Confidence (review mode)
 
-2. **Auth model** (or defer to `/auth-design`)
-   - None (public read-only)
-   - API keys
-   - Bearer token (JWT)
-   - OAuth 2.0 / session-based
+| Level | Meaning |
+|-------|---------|
+| Confirmed | The behaviour is visible in the code or schema and breaks a consumer promise |
+| Likely | Pattern suggests it; middleware, a gateway or a generated layer may cover it. Name the check |
+| Possible | Depends on consumers or traffic not visible. Goes under "Needs verification" |
 
-3. **Resources**: list the main entities this API exposes (e.g., users, orders, products, comments)
+## Severity (review mode)
 
-4. **Constraints**: existing API to maintain backwards-compatibility with? OpenAPI spec required? Rate limiting needed?
+- **High:** consumers can lose data or money (non-idempotent create with retries, lost updates), or a client can read or write what it must not (object/property authorization).
+- **Medium:** inconsistent or unsafe contracts (mixed error shapes, unbounded lists, ambiguous status codes), no evolution path.
+- **Low:** naming and convention drift. List in one line.
 
-5. **Stack**: Next.js App Router | Remix | Express | FastAPI | other
+Breaking-change risk is its own flag: a finding that cannot be fixed without breaking clients is marked **needs migration** and the fix includes the migration path.
 
----
-
-## Phase 2: Resource and URL Design
-
-### URL structure rules
-
-| Rule | Good | Bad |
-|------|------|-----|
-| Plural nouns for collections | `/orders` | `/order`, `/getOrders` |
-| No verbs in URLs | `POST /orders` | `POST /createOrder` |
-| Nested only one level deep | `/orders/{id}/items` | `/users/{id}/orders/{id}/items/{id}` |
-| IDs in the path, filters in query | `/orders/{id}` + `?status=pending` | `/orders/pending/{id}` |
-| Kebab-case for multi-word | `/line-items` | `/lineItems`, `/line_items` |
-
-### HTTP method semantics
-
-| Method | Semantics | Idempotent? | Body? |
-|--------|-----------|-------------|-------|
-| GET | Read — no side effects | Yes | No |
-| POST | Create — non-idempotent | No | Yes |
-| PUT | Replace entire resource — idempotent | Yes | Yes |
-| PATCH | Partial update — apply changes | No (can be made idempotent) | Yes |
-| DELETE | Remove resource — idempotent | Yes | No |
-
-For each resource identified in Phase 1, design the endpoint set:
+## Output format
 
 ```
-GET    /resources          → list (paginated)
-POST   /resources          → create
-GET    /resources/{id}     → get one
-PUT    /resources/{id}     → replace
-PATCH  /resources/{id}     → partial update
-DELETE /resources/{id}     → delete
+# API Design: [name]   (design | review)
+
+Consumers: [...] | Style: [REST/...] | Auth: [defer to auth-design | ...]
+Decisions: [n] | Open questions: [n]
+
+## Decisions
+| Area | Decision | Reason | Alternative rejected |
+
+## Endpoint table
+| Method | Path | Auth / who | Request | Success | Errors | Idempotent / safe to retry |
+
+## Shapes
+[one example per resource, one error example, one list example]
+
+## Rules the whole API follows
+[time, money, IDs, null/omitted, pagination, errors, versioning, rate limits]
+
+## Findings (review mode)
+### [Severity] [Title]   (Confirmed | Likely | Possible)
+Where: METHOD /path or file:line
+Breaks: what a consumer relies on
+Fix: ...   (needs migration: path)
+
+## Open questions / needs approval
 ```
 
-Only include the operations that are actually needed. Not every resource needs all five.
+## Principles
 
----
-
-## Phase 3: Spec
-
-### Endpoint table
-
-| Method | Path | Auth | Request body | Success | Error codes |
-|--------|------|------|-------------|---------|-------------|
-
-List every endpoint. Use the resource designs from Phase 2.
-
-### Response shapes
-
-Define one example response per resource:
-
-```json
-// GET /orders/{id}
-{
-  "id": "ord_abc123",
-  "status": "pending",
-  "total": { "amount": 4999, "currency": "USD" },
-  "createdAt": "2025-01-15T10:30:00Z",
-  "items": [
-    { "productId": "prd_xyz", "quantity": 2, "unitPrice": 2499 }
-  ]
-}
-```
-
-Rules:
-- Amounts in integer cents (never floats) + currency code as separate field
-- Dates in ISO 8601 UTC
-- IDs as strings (never expose auto-increment integers — reveals record count, makes migration harder)
-- Enums as lowercase strings: `"pending"` not `"PENDING"` or `1`
-- Omit fields with null values OR include them consistently — pick one convention
-
-### Collection responses
-
-Define the pagination shape:
-
-```json
-// GET /orders?page=2&limit=20
-{
-  "data": [ /* array of items */ ],
-  "pagination": {
-    "page": 2,
-    "limit": 20,
-    "total": 143,
-    "hasMore": true
-  }
-}
-```
-
-Or cursor-based (better for large / frequently-updated datasets):
-```json
-{
-  "data": [ /* items */ ],
-  "nextCursor": "eyJpZCI6MTIzfQ==",
-  "hasMore": true
-}
-```
-
-Recommend cursor-based for: real-time feeds, large datasets, or data that changes between pages.
-
-### Error contract
-
-Every error response must share one shape, regardless of which endpoint produced it:
-
-```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Email is required",
-    "details": [
-      { "field": "email", "message": "required" }
-    ]
-  }
-}
-```
-
-Define the full set of error codes the API will produce. Map each to its HTTP status:
-
-| Code | HTTP Status | When |
-|------|------------|------|
-| `VALIDATION_ERROR` | 400 | Request body fails schema validation |
-| `UNAUTHORIZED` | 401 | Missing or invalid auth token |
-| `FORBIDDEN` | 403 | Valid auth, insufficient permission |
-| `NOT_FOUND` | 404 | Resource does not exist |
-| `CONFLICT` | 409 | Duplicate, concurrent write conflict |
-| `RATE_LIMITED` | 429 | Too many requests |
-| `INTERNAL_ERROR` | 500 | Unexpected server error |
-
-### Versioning decision
-
-| Strategy | When to use |
-|----------|------------|
-| URL path (`/v1/orders`) | Public APIs, external partners, long-term stability required |
-| Header (`API-Version: 2025-01`) | Internal APIs, tighter coupling acceptable |
-| No versioning | Internal API with a single consumer you control |
-
-For external APIs: version from day one. Retrofitting versioning onto an unversioned API is painful.
-
-Breaking changes (require a new version): removing fields, changing field types, changing status codes, removing endpoints.
-
-Non-breaking (safe): adding optional fields to responses, adding new endpoints, relaxing validation.
-
----
-
-## Phase 4: Flag Anti-patterns
-
-Check for and call out any that apply:
-
-- **Verbs in URLs** — `POST /createUser` instead of `POST /users` — breaks REST conventions and makes URL-based routing harder
-- **Inconsistent ID format** — mixing integer and string IDs across resources — pick strings, use them everywhere
-- **Response envelope inconsistency** — some endpoints return bare objects, others return `{ data: ... }` — standardise
-- **Exposing internal IDs** — auto-increment integers as public IDs reveal record counts and enable enumeration attacks
-- **Amounts as floats** — `"total": 49.99` will eventually produce `49.989999999999995` due to float representation
-- **Dates as Unix timestamps** — ISO 8601 strings are more readable, parseable in any language, and unambiguous about timezone
-- **Nested deeper than two levels** — `/a/{id}/b/{id}/c/{id}` — flatten or use query parameters
-- **PUT used as PATCH** — clients must send the complete resource on PUT; using it for partial updates causes data loss
-- **No pagination on list endpoints** — `GET /orders` returning all orders will break when there are 100,000 of them
-- **Different error shapes per endpoint** — makes client error handling exponentially more complex
-
----
-
-## Output the spec
-
-Present the full spec — endpoint table, response shapes, error contract, versioning decision, and anti-pattern flags — and ask for approval before any implementation begins.
-
-If the user wants a formal OpenAPI 3.1 YAML output, offer to generate it from the approved spec.
+- **Consumers first.** Ask who calls this and how they recover from failure before naming a single path.
+- **Every convention is a choice with a reason.** Rules like "plural nouns" or "ISO dates" are defaults; say what is chosen and why, then apply it everywhere. Consistency beats the "right" answer.
+- **Safe to retry.** Any operation a client may repeat must say what happens the second time.
+- **Authorization is not obscurity.** Opaque IDs help, but every object and property access is checked server-side (`api-security.md`).
+- **Additive by default.** Design so that the next change doesn't break anyone, and decide how you will say goodbye to things.
+- **Cite standards accurately.** HTTP semantics are RFC 9110, problem details RFC 9457, deprecation RFC 9745; drafts (idempotency keys, rate-limit headers) are named as drafts.

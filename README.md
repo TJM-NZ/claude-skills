@@ -21,16 +21,16 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 
 | Skill | What it does |
 |-------|-------------|
-| `workflow-audit` | User flows, routing tangles, state management, waterfall fetches, logic in wrong layer |
-| `data-validation` | Validation audit — input, schema, business rules, integrity, finance, AI/ML (modular sub-references) |
+| `workflow-audit` | Journey-first audit — dead ends, lost state, redirect loops, split sources of truth, backend processes that can end half-done |
+| `data-validation` | Entry-point audit — parsing and constraints, schemas, business rules, stored-data integrity; optional finance and ML packs; read-only existing-data checks with consent |
 
 ### Architecture
 
 | Skill | What it does |
 |-------|-------------|
-| `auth-design` | Auth/authorization architecture — entity model, permission matrix, flows, provider recommendation |
-| `api-design` | Design or review a REST API — naming, response shapes, error contract, pagination, versioning |
-| `social-audit` | Retention mechanics audit — hook cycle (trigger/action/reward/investment), dark patterns |
+| `auth-design` | Design or review auth — threat model, tenancy and permission matrix, sign-in and recovery, sessions and tokens, build-vs-buy criteria |
+| `api-design` | Design or review an HTTP API — consumers, resources, errors (RFC 9457), pagination, idempotency, versioning and deprecation, object-level authorization |
+| `retention-audit` | Retention and engagement audit — activation, re-engagement and notifications, fit-checked habit mechanics, manipulative design and compliance exposure (replaces social-audit) |
 
 ### Testing
 
@@ -136,7 +136,7 @@ ln -s ~/claude-skills/de-slop de-slop
 
 # Architecture
 ln -s ~/claude-skills/auth-design auth-design
-ln -s ~/claude-skills/social-audit social-audit
+ln -s ~/claude-skills/retention-audit retention-audit
 ```
 
 ## Usage
@@ -145,9 +145,9 @@ ln -s ~/claude-skills/social-audit social-audit
 /technical-review     # Is this shippable?
 /refactor             # What structural debt will compound?
 /perf-check           # Find bottlenecks: DB, CPU, caching, frontend, memory
-/workflow-audit       # Untangle routing, state, and data flow
-/data-validation      # Find validation gaps (input/schema/finance/AI)
-/api-design           # Design or review a REST API
+/workflow-audit       # Trace key journeys for dead ends, lost state, half-done processes
+/data-validation      # Find validation and integrity gaps at data entry points
+/api-design           # Design or review an API contract
 /observability        # Audit detect/triage/diagnose coverage
 /resilience           # Audit timeouts, retries, isolation, degradation
 /testing              # Test strategy, audit, or write missing tests
@@ -158,8 +158,8 @@ ln -s ~/claude-skills/social-audit social-audit
 /design               # Design a section or component, including motion
 /design-system        # Establish design tokens (run once)
 /de-slop              # Audit for AI slop, recommend fixes
-/auth-design          # Design auth architecture before coding
-/social-audit         # Audit retention mechanics and hook cycle
+/auth-design          # Design or review authentication and authorization
+/retention-audit      # Audit activation, re-engagement and manipulation risk
 /documentation        # Audit or write README, inline docs, API docs
 /dep-audit            # Audit CVEs, outdated packages, unused deps, licenses
 ```
@@ -173,7 +173,7 @@ skill-name/
     sub-topic.md
 ```
 
-Reference files let skills scope their analysis (e.g., `data-validation` loads only `validation-finance.md` for a finance audit).
+Reference files let skills scope their analysis (e.g., `data-validation` loads the finance pack only for money-handling code).
 
 ## About
 
