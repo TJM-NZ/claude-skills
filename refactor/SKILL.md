@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Find structural debt worth fixing and plan it as small, safe steps - duplication, boilerplate, tangled boundaries, pass-through layers, bloated modules, naming, dead code and inconsistent patterns. Plans behaviour-preserving changes; does not hunt bugs.
+description: Find structural debt worth fixing and plan it as small, safe steps - duplication, boilerplate, tangled boundaries, pass-through layers, bloated modules, naming, dead code and inconsistent patterns. Plans behaviour-preserving changes; does not hunt bugs. To count what can be deleted or replaced, use lean-audit.
 when_to_use: User asks for refactoring suggestions, "what should we refactor", technical debt review, "clean up this code", "reduce boilerplate", "find duplication", "make the codebase leaner", "simplify the structure", "redundant code", or AI-generated code cleanup
 allowed-tools: Read Grep Glob Bash(find *) Bash(wc *) Bash(sort *) Bash(uniq *) Bash(head *) Bash(git log *) Bash(git diff *) Bash(git status *)
 ---
