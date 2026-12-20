@@ -49,6 +49,11 @@ Before reporting done, measure each row and fill the table in the reply. Measure
 | Overflow | none at 1440 or 390; no clipped headline | `measure.js` `overflow` plus screenshot |
 | Heading lines | h1 at most 2 lines at every width; h2 at most 2 at 1440, 3 at 390 | `measure.js` `headings` |
 | Section spacing | padding top and bottom 104px or more on quiet sections at 1440 (64 at 390); under 72 (56 at 390) is a FAIL | `measure.js` `sections` |
+| Hero | headline of 5+ words under 80px; at least 36px at 1440; at most 2 actions | `measure.js` `hero` |
+| Pictures | no repeats; files within weight caps; sharp at the size shown; source marked; place and product pages show the subject in the first screen at 45% or more (FAIL below) | `measure.js` `pictures`, `media.md` |
+| Mockups | phone screen 70 words at most, window 150; no glow or satellites | count words in the mockup, `media.md` |
+| Buttons and copy | verb plus object, none of the banned labels, no `#` links, no exclamation marks | `check.mjs` (`button-label`, `exclamation`, `dead-link`) |
+| Section forms | from 7 sections, 4 distinct forms and at most 2 adjacent splits | the plan's section lines, `kinds.md` |
 | States | empty, loading, error, long content present | `states.md` list |
 | Without script / reduced motion | final state renders | reload with scripts off; emulate reduced motion |
 | Assumed content | every inferred item is marked and listed | compare code to the plan's Assumed list |
@@ -68,4 +73,4 @@ End the reply with the table, the waivers, then **Client must supply**.
 
 ## Automatic check
 
-`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, em dashes (budget 2), headline length and section count against the plan. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `em-dash`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); an install anywhere else skips the hook silently and the prose gate still applies. The browser rows (contrast, tap targets, overflow, states, no-script render) stay with the model.
+`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, banned button labels, exclamation marks, `#` links, em dashes (budget 2), headline length and section count against the plan. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `em-dash`, `button-label`, `exclamation`, `dead-link`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); an install anywhere else skips the hook silently and the prose gate still applies. The browser rows (contrast, tap targets, overflow, heading lines, spacing, pictures, states, no-script render) use `measure.js` and the model's own checks.

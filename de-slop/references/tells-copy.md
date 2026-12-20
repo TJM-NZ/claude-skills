@@ -43,6 +43,10 @@ Search markup, templates, JSON/locale files and components. Adapt file filters t
 | Round or suspicious stats: "10x faster", "99.9%", "10,000+ users" | Invented proof | Verifiable and sourced |
 | Title Case On Every Heading And Button | Default capitalisation | The style guide requires it |
 | Exclamation marks in UI text | Forced enthusiasm | Celebration moments |
+| Button labels "Discover", "Explore", "Read more", "More", "Click here" | Names no action or object | The label is followed by a specific object ("Explore the menu") |
+| Virtue words about the client: honest, calm, quiet, simply, passionate | Claims the page should show instead | Quoted from a customer |
+| Closing heading repeats the heading of the section above | Copy filler to finish the template | Never |
+| Links to `#` or buttons that do nothing | Unfinished placeholder shipped | A real in-page anchor with a target |
 
 ## Check before reporting
 

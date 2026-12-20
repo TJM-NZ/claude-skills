@@ -24,12 +24,27 @@
   const secs = [...document.querySelectorAll('section')].filter(vis).map((e) => { const s = getComputedStyle(e); return { el: sel(e), top: parseFloat(s.paddingTop), bottom: parseFloat(s.paddingBottom), words: words(e) }; });
   const wide = [...document.querySelectorAll('body *')].filter((e) => vis(e) && e.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map(sel);
 
+  const imgs = [...document.querySelectorAll('img')].filter(vis);
+  const bytes = Object.fromEntries(performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'img').map((r) => [r.name, Math.round(r.transferSize / 1024)]));
+  const srcs = imgs.map((i) => i.currentSrc || i.src);
+  const first = imgs.map((i) => { const r = i.getBoundingClientRect(); return Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)); });
+  const h1 = document.querySelector('h1');
+  const pictures = {
+    repeated: [...new Set(srcs.filter((s, i) => srcs.indexOf(s) !== i))].map((s) => s.slice(-60)),
+    heavyKB: Object.entries(bytes).filter(([, kb]) => kb > 250).map(([u, kb]) => ({ u: u.slice(-40), kb })),
+    soft: imgs.filter((i) => i.naturalWidth && i.naturalWidth < i.getBoundingClientRect().width * 2).map((i) => ({ el: sel(i), shown: Math.round(i.getBoundingClientRect().width), natural: i.naturalWidth })),
+    noAlt: imgs.filter((i) => i.getAttribute('alt') === null).length,
+    firstScreenPct: Math.round(100 * Math.max(0, ...first) / (innerWidth * innerHeight)),
+  };
+  const hero = h1 && { words: words(h1), px: parseFloat(getComputedStyle(h1).fontSize) };
   return JSON.stringify({
     width: innerWidth,
     overflow: { page: document.documentElement.scrollWidth > innerWidth + 1, elements: wide },
     contrast: { lowest: contrast.slice(0, 5), under16px: contrast.filter((c) => c.px < 16).length },
     targets: { under44: targets.filter((t) => t.h < 44 || t.w < 44).slice(0, 10), under32: targets.filter((t) => t.h < 32).length, total: targets.length },
     headings: lines,
+    hero,
+    pictures,
     sections: secs,
     pageWords: words(document.body),
   }, null, 1);

@@ -50,6 +50,10 @@ grep -rhoE "font-family: *[^;]+" <src> | sort | uniq -c | sort -rn
 | Accent-coloured italic word inside a headline | The generated-headline flourish | A deliberate wordmark treatment |
 | Check-icon bullet lists for features | Default feature list | The items are real requirements or inclusions |
 | Giant repeated brand name or word as background text | Filler scale | It is the one signature element |
+| Phone or window mockup crowded with text, chips and charts | Mockup as a feature list | It shows one real screen, under about 45 words (phone) or 110 (window) |
+| Glow, floating cards or chips around a device | Effect around an empty screen | A 1px ring and a dark shadow only |
+| Same photo, or the same subject, repeated across a page | Out of material, so it recycles | The repeat is deliberate (a logo, a signature) |
+| Gradient, texture or grey box where the product photo should be | Placeholder shipped | Never for a physical product |
 | Routine arrows (`→`) on every link and button | Reflex affordance | The arrow marks real direction or navigation |
 
 ## Check before reporting

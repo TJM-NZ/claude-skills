@@ -8,7 +8,10 @@ const MAX_ROUNDS = 3, MAX_WAIVERS = 5, STALE_MS = 6 * 36e5;
 const MARKUP = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
 const TELLS = [
   ['slop', 'FAIL', /seamless|effortless|elevate|unlock|supercharge|empower|revolutioni[sz]e|cutting-edge|next-generation|game-chang|streamline|leverage|robust|powerful|all-in-one|to the next level|reimagine|delve|tapestry/i],
-  ['placeholder', 'FAIL', /John Doe|Jane (Doe|Smith)|Lorem ipsum|user@example|test@|Sarah (Johnson|Chen)|Alex (Johnson|Chen)/i],
+  ['placeholder', 'FAIL', /John Doe|Jane (Doe|Smith)|Lorem ipsum|user@example|test@|Sarah (Johnson|Chen)|Alex (Johnson|Chen)|\bTBD\b|\bTODO\b|\[price\]/i],
+  ['button-label', 'WARN', />\s*(Learn more|Read more|Discover|Explore|More|Click here)\s*</i],
+  ['exclamation', 'WARN', />[^<>{}]*\w!\s*</],
+  ['dead-link', 'WARN', /href=["']#["']/],
   ['stock-copy', 'WARN', /Get Started|Learn More|Sign Up Now|Start (Your )?(Free )?Trial|Welcome (back|to)|Everything you need|Something went wrong|An error occurred|Oops|No (results|data|items) found|Success!/i],
 ];
 

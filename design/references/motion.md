@@ -37,7 +37,7 @@ Anything the user triggers directly must feel immediate.
 
 - `ease-out` for entrances (decelerate into place); `ease-in` for exits; `ease-in-out` for movement that stays on screen.
 - Avoid linear for movement and size; it looks mechanical. Linear is right for constant-rate things such as a progress fill or a loading spinner rotation.
-- Custom curves when defaults feel flat: a little overshoot suits playful brands, a tight curve suits precise ones.
+- Custom curves when defaults feel flat: a little overshoot can suit a playful product UI; on marketing pages never (see below).
 
 ## Properties and performance
 
@@ -70,6 +70,22 @@ That blanket rule is a fallback; better to define reduced variants for the speci
 ## Physical metaphor
 
 The best motion feels like it has weight, friction and inertia. Heavy things move slower and stop gently, light things snap, things fall faster than they rise. A tab sliding under a finger, a switch clicking, a stamp pressing are better references than mathematical easing.
+
+## Marketing pages
+
+Different from product UI: scroll reveals and openings are part of the page, and they are slower. Product UI keeps the timings above.
+
+| Rule | Value |
+|------|-------|
+| Reveal | 600-900ms, about 14px travel up, text and pictures; stagger 60-90ms; things arriving together at most 240ms apart |
+| Coverage | about a third to half of content sections move; the others stay still |
+| Hero entrance | one entrance, done by about 900ms; reduced motion shows the finished hero |
+| Pictures | quiet fade, once; no clip, scale or parallax unless it is the page's one picture move |
+| Curve | `cubic-bezier(.16,1,.3,1)` or `(.22,1,.36,1)`; no plain `ease` |
+| Hover | colour or fill, 100-400ms, no lift; picture zoom 1.02-1.06 only where the picture is the link; press .97 |
+| Held stage | one pinned moment, 1-3 screens, changing at least half the screen; never past 4 screens, never wider than 55% of the screen |
+| Count-up | 1.4s, never on a year or a price |
+| Never | bounce, overshoot, scroll hijacking, a loop on a background, motion that hides words; a loop over 5s needs a pause button |
 
 ## Reflexes to question
 

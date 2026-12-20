@@ -64,3 +64,10 @@ test('releases after three blocking rounds and resets', () => {
   assert.equal(run(cwd).out, null);
   assert.equal(existsSync(join(cwd, '.design', '.gate.json')), false);
 });
+
+test('button labels, exclamation marks and # links warn without blocking; TBD blocks', () => {
+  assert.equal(run(project(GOOD + '<a href="#">Discover</a><p>Welcome!</p>')).out, null);
+  assert.match(run(project(GOOD + '<p>Price TBD</p>')).out.reason, /FAIL placeholder/);
+  const warn = run(project(GOOD + '<a href="#">Discover</a><p>Hi!</p><p>Unlock</p>')).out.reason;
+  for (const id of ['button-label', 'exclamation', 'dead-link']) assert.match(warn, new RegExp(`WARN ${id}`));
+});
