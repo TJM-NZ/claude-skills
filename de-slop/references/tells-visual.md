@@ -45,6 +45,12 @@ grep -rhoE "font-family: *[^;]+" <src> | sort | uniq -c | sort -rn
 | Decorative grid or dot-pattern backgrounds | Filler texture | It means something (graph paper, data product) |
 | Stock hero image, abstract 3D shape or generic illustration | Placeholder that shipped | Real brand imagery |
 | Pill badges and chips on every heading | Template decoration | They carry real status or category |
+| `01 / 02 / 03` counters on sections or steps | Numbering as decoration | The order matters (a real sequence) |
+| Small uppercase eyebrow or mono label above every heading | Stock heading recipe | It carries information (a date, category) and isn't on every section |
+| Accent-coloured italic word inside a headline | The generated-headline flourish | A deliberate wordmark treatment |
+| Check-icon bullet lists for features | Default feature list | The items are real requirements or inclusions |
+| Giant repeated brand name or word as background text | Filler scale | It is the one signature element |
+| Routine arrows (`→`) on every link and button | Reflex affordance | The arrow marks real direction or navigation |
 
 ## Check before reporting
 

@@ -31,6 +31,8 @@ Count the spacing and width values; a distribution dominated by one value on eve
 | Table or form squeezed into a narrow centred column | Marketing layout used for an app screen | Reading-focused content |
 | Giant headings and generous padding on tools used all day | Wrong density for the task | Onboarding and empty states |
 | Alternating "text left, screenshot right" rows | Stock feature-row pattern | The screenshots are real and specific |
+| Hero leads with abstract art while the product or place is hidden below | The first screen doesn't show the offer | The art is the product (a creative tool, a gallery) |
+| Fewer than about five distinct section jobs on a long marketing page, or sections repeating one structure | Padding to length with the same block | The page is deliberately short |
 
 ## Check before reporting
 

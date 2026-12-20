@@ -24,7 +24,7 @@ Establish, asking only what the repo can't answer:
 | Context: marketing page, product UI, dashboard, content? | Sets density and tone |
 | Constraints: devices, performance, accessibility target, brand assets | Rules out options early |
 
-Find the product's **domain** and what visual language it already has (see `references/principles.md`, Identity).
+Find the product's **domain** and what visual language it already has (see `references/principles.md`, Identity). Pick the **kind** (software, product, service, place, portfolio, dashboard, content) from `references/kinds.md`; it decides what leads the screen.
 
 ## Step 2: Audit the target
 
@@ -41,20 +41,27 @@ Propose **two directions that differ in substance**, not variations on one theme
 5. **Key visual moves**: 3-5 specific choices ("8px accent rule on the left edge of each entry", not "add visual interest")
 6. **States and motion**: what changes on interaction and what it communicates
 7. **Trade-off**: what this direction costs (density, effort, risk)
+8. **Signature**: the one thing a visitor will remember and how it is built (`references/kinds.md`)
+9. **Unlike**: what makes it differ from the default for this kind. A direction that can't answer is generic; rework it.
+
+Read earlier `.design/*.md` plans and recent `git log` first so directions don't repeat a sibling screen (`references/gate.md`, Recency).
 
 Ask which direction, or which elements of each.
 
 ## Step 4: Refine
 
-For the chosen direction specify: exact layout and spacing using tokens | type and colour use, including where colour is absent | **all states** (`references/states.md`) | **responsive behaviour**, meaning what the mobile version actually is, not "stack vertically" | **motion** (`references/motion.md`) | accessibility (focus order, contrast, targets, labels) | the real copy, or a note to run `copywrite`.
+For the chosen direction specify: exact layout and spacing using tokens | type and colour use, including where colour is absent | **all states** (`references/states.md`) | **responsive behaviour**, meaning what the mobile version actually is, not "stack vertically" | **motion** (`references/motion.md`) | accessibility (focus order, contrast, targets, labels) | the real copy, **written before the layout is fixed** (headlines, lead, button labels; word budgets and measured defaults in `references/kinds.md`), or a note to run `copywrite` | anything inferred rather than given, marked as assumed.
+
+Write this as `.design/plan.md` using the template in `references/gate.md` and show it for approval.
 
 ## Step 5: Build (only after approval)
 
 Use the project's stack and tokens, never raw values that duplicate a token. Then:
 
 1. Run the project's typecheck, lint and build.
-2. If a browser tool is available, check desktop and mobile widths, every state, keyboard navigation and reduced motion. Say "not visually verified" otherwise.
-3. Suggest `de-slop` on the result and `accessibility` for compliance.
+2. Pass the **gate** in `references/gate.md`: fill the check table with measured values, fix FAILs (three rounds at most, then report OPEN). Use a browser tool for the visual rows; without one those rows stay OPEN and you say "not visually verified".
+3. End with the table, any waivers and **Client must supply**: every assumed fact, price, photo or claim.
+4. Suggest `de-slop` on the result and `accessibility` for compliance.
 
 ## Rules
 
@@ -62,4 +69,5 @@ Use the project's stack and tokens, never raw values that duplicate a token. The
 - Question defaults, don't ban patterns. A three-column grid is right for three parallel items; the test is whether the section would exist if you started from the user's task.
 - Don't replace one stock look with another. A "brutalist" or "editorial" costume is still a template.
 - Real content in every mock: long names, empty lists, many items.
-- Make no code changes until the user approves the refined design.
+- Make no code changes until the user approves the refined design. The plan file is the one write allowed before approval.
+- Never report done without the filled gate table; "looks fine" is not a measurement.

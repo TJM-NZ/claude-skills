@@ -48,6 +48,10 @@ Strong identities borrow from the product's world. Method:
 
 Some examples to start from: finance (ledgers, financial print pages, ticker tape), developer tools (terminals, engineering drawings, dense reference tables), creative tools (sketchbooks, material swatches, gallery labels), education (index cards, textbook layouts, library catalogues), food (market signage, recipe cards, packaging), music (sleeves, gig posters, equaliser displays), health (clinical charts, wayfinding signage, pharmacy labels).
 
+## Measured rules
+
+Prefer numbers to taste words: word budgets, headline length, spacing per breakpoint, hero height. Defaults and the kind-by-kind lead are in `kinds.md`.
+
 ## Questioning defaults
 
 A default is a choice nobody made. Common ones worth challenging: centred hero with two buttons and nothing else, identical card grids, three-up icon feature rows, gradient text, purple-to-blue gradients, glass panels over flat backgrounds, floating cards with large radius and soft shadows, bento grids, placeholder logo bars. Each may be right in context. The question is whether it was chosen. `de-slop` audits for these systematically.

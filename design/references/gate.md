@@ -1,0 +1,59 @@
+# Plan and Gate
+
+The plan is written before building; the gate is passed before reporting done. Numbers come from `kinds.md` unless the design system sets its own.
+
+## Plan file
+
+Save at `.design/plan.md` (next to earlier ones as `.design/<screen>.md` if the project has several). Show it with the refined design; build only after approval. Keep it under 60 lines.
+
+```
+# <screen>
+Kind: <kind> | Primary action: <label> -> <target>
+Direction: <concept name> | Signature: <what is remembered> | <how built>
+Unlike: <what differs from the default for this kind>
+Tokens: <design system doc or "codebase tokens in <path>">
+
+## Copy
+H1: ... | Lead: ... | Buttons: ... (2-4 words each)
+
+## Sections (in order, one job each)
+1. <name>: <job> | <layout> | <real content>
+...
+
+## Responsive
+<what the phone version actually is>
+
+## Assumed (client must supply)
+- <fact, price, photo or claim inferred, not given>
+```
+
+**Recency:** before choosing directions, read earlier `.design/*.md` files and recent `git log` for the project. Don't repeat a concept, signature or section structure already used on a sibling screen unless the user asks for consistency.
+
+## Gate
+
+Before reporting done, measure each row and fill the table in the reply. Measured means a value read from the code, a grep result or a browser reading, never "looks fine". No measurement possible: write `not measured` (counts as OPEN).
+
+| Check | Rule | How to measure |
+|-------|------|----------------|
+| Plan match | built sections equal the plan's, in order | list built sections against the plan |
+| Headlines | 2-7 words; over 11 is a FAIL | read h1/h2 text |
+| Word budget | hero 32, lead 18, card 18, section 40, page 650 (software 800) | count words per block |
+| Slop words | 0 hits | `grep -rniE` with the pattern in `de-slop/references/tells-copy.md` |
+| Token use | no raw colour, size or radius that duplicates a token | grep the changed files |
+| Contrast | body 7:1 target, 4.5:1 minimum, both themes | computed colours from the browser |
+| Tap targets | 44px or more; under 32px is a FAIL | bounding boxes |
+| Overflow | none at 1440 or 390; no clipped headline | screenshot plus scroll width |
+| States | empty, loading, error, long content present | `states.md` list |
+| Without script / reduced motion | final state renders | reload with scripts off; emulate reduced motion |
+| Assumed content | every inferred item is marked and listed | compare code to the plan's Assumed list |
+
+Result per row: PASS | WARN | FAIL | OPEN (not measured).
+
+## Rounds
+
+1. FAIL rows: fix, then re-measure only the affected rows. Three rounds at most.
+2. After round three, report remaining FAILs as **OPEN**; don't keep looping.
+3. A FAIL may be waived only by a written reason of at least a sentence in the reply and the plan. Contrast under 4.5:1, tap target under 32px, and keyboard or focus failures can't be waived.
+4. More than five waivers means the plan is wrong; go back to Step 4.
+
+End the reply with the table, the waivers, then **Client must supply**.
