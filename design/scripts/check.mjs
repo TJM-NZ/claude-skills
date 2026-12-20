@@ -40,6 +40,7 @@ const walk = (p) => {
 for (const p of (field('Files') || '').split(',').map((s) => s.trim()).filter(Boolean)) walk(join(root, p));
 if (field('Files') && !files.length) findings.push(['plan-fields', 'FAIL', 'plan.md: "Files:" matches no markup files (html, jsx, tsx, vue, svelte, astro)']);
 
+const appKind = /dashboard|tool|content|app/i.test(field('Kind') || ''); // headline length is a marketing rule
 let sections = 0, dashes = 0;
 for (const f of files) {
   const text = readFileSync(f, 'utf8');
@@ -48,7 +49,7 @@ for (const f of files) {
     const lines = text.split('\n');
     lines.forEach((l, i) => { const m = l.match(re); if (m) findings.push([id, level, `${rel}:${i + 1} "${m[0]}"`]); });
   }
-  for (const m of text.matchAll(/<h([12])[^>]*>([\s\S]*?)<\/h\1>/g)) {
+  if (!appKind) for (const m of text.matchAll(/<h([12])[^>]*>([\s\S]*?)<\/h\1>/g)) {
     const words = m[2].replace(/<[^>]*>|\{[^}]*\}/g, ' ').trim().split(/\s+/).filter(Boolean).length;
     if (words > 11) findings.push(['headline', 'FAIL', `${rel}: h${m[1]} has ${words} words (max 11)`]);
     else if (words > 7) findings.push(['headline', 'WARN', `${rel}: h${m[1]} has ${words} words (aim 2-7)`]);

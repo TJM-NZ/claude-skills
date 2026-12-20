@@ -71,3 +71,9 @@ test('button labels, exclamation marks and # links warn without blocking; TBD bl
   const warn = run(project(GOOD + '<a href="#">Discover</a><p>Hi!</p><p>Unlock</p>')).out.reason;
   for (const id of ['button-label', 'exclamation', 'dead-link']) assert.match(warn, new RegExp(`WARN ${id}`));
 });
+
+test('long headlines are not flagged on app kinds', () => {
+  const long = '<h1>One two three four five six seven eight nine ten eleven twelve</h1>' + GOOD;
+  assert.equal(run(project(long, PLAN.replace('Kind: place', 'Kind: dashboard'))).out, null);
+  assert.match(run(project(long)).out.reason, /FAIL headline/);
+});

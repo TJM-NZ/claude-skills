@@ -1,6 +1,6 @@
 # Kinds and Measured Defaults
 
-Decide the kind first; it sets what leads the screen. Defaults below are starting points, and the design system overrides them.
+Decide the kind first; it sets what leads the screen. Defaults below are starting points for marketing pages (dashboards and tools skip the page-level ones: headline, word budget, hero, section count). Any project's design system or stated constraints override them.
 
 ## What leads, by kind
 

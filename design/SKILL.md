@@ -8,7 +8,14 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'for d in "$CLAUDE_PROJECT_DIR/.claude/skills/design" "$HOME/.claude/skills/design"; do [ -f "$d/scripts/check.mjs" ] && exec node "$d/scripts/check.mjs"; done'
+          command: |
+            in=$(cat); d=
+            for x in "$CLAUDE_PROJECT_DIR/.claude/skills/design" "$HOME/.claude/skills/design"; do [ -f "$x/scripts/check.mjs" ] && d=$x && break; done
+            fail() { case "$in" in *'"stop_hook_active":true'*|*'"stop_hook_active": true'*) exit 0;; esac; echo "DESIGN GATE NOT RUNNING: $1 Ask the user to fix this. Until then do the prose gate in references/gate.md and say in your reply that the static check was skipped." >&2; exit 2; }
+            [ -n "$d" ] || fail "scripts/check.mjs not found in .claude/skills/design or ~/.claude/skills/design (the design skill must be installed as a whole folder, not just SKILL.md)."
+            command -v node >/dev/null || fail "Node.js is not installed (version 22 or newer is needed)."
+            node -e 'process.exit(+process.versions.node.split(".")[0]>=22?0:1)' || fail "Node.js $(node -v) is too old (version 22 or newer is needed)."
+            printf '%s' "$in" | exec node "$d/scripts/check.mjs"
           timeout: 30
 ---
 
