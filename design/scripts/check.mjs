@@ -37,7 +37,7 @@ const walk = (p) => {
 for (const p of (field('Files') || '').split(',').map((s) => s.trim()).filter(Boolean)) walk(join(root, p));
 if (field('Files') && !files.length) findings.push(['plan-fields', 'FAIL', 'plan.md: "Files:" matches no markup files (html, jsx, tsx, vue, svelte, astro)']);
 
-let sections = 0;
+let sections = 0, dashes = 0;
 for (const f of files) {
   const text = readFileSync(f, 'utf8');
   const rel = f.slice(root.length + 1);
@@ -51,7 +51,9 @@ for (const f of files) {
     else if (words > 7) findings.push(['headline', 'WARN', `${rel}: h${m[1]} has ${words} words (aim 2-7)`]);
   }
   sections += (text.match(/<section[\s>]/g) || []).length;
+  dashes += (text.match(/—|&mdash;/g) || []).length;
 }
+if (dashes > 2) findings.push(['em-dash', 'WARN', `${dashes} em dashes in copy (budget 2)`]);
 if (planned && sections && sections !== planned) findings.push(['plan-match', 'WARN', `built ${sections} <section> elements, plan lists ${planned}`]);
 
 // Waivers: "- <check>: <reason of 12+ chars>" under "## Waivers"; plan-fields can't be waived.

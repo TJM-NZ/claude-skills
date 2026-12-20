@@ -44,14 +44,18 @@ Before reporting done, measure each row and fill the table in the reply. Measure
 | Word budget | hero 32, lead 18, card 18, section 40, page 650 (software 800) | count words per block |
 | Slop words | 0 hits | `grep -rniE` with the pattern in `de-slop/references/tells-copy.md` |
 | Token use | no raw colour, size or radius that duplicates a token | grep the changed files |
-| Contrast | body 7:1 target, 4.5:1 minimum, both themes | computed colours from the browser |
-| Tap targets | 44px or more; under 32px is a FAIL | bounding boxes |
-| Overflow | none at 1440 or 390; no clipped headline | screenshot plus scroll width |
+| Contrast | body 7:1 target, 4.5:1 minimum, both themes; WARN below 16px body text | `measure.js` `contrast` |
+| Tap targets | 44px or more; under 32px is a FAIL | `measure.js` `targets` |
+| Overflow | none at 1440 or 390; no clipped headline | `measure.js` `overflow` plus screenshot |
+| Heading lines | h1 at most 2 lines at every width; h2 at most 2 at 1440, 3 at 390 | `measure.js` `headings` |
+| Section spacing | padding top and bottom 104px or more on quiet sections at 1440 (64 at 390); under 72 (56 at 390) is a FAIL | `measure.js` `sections` |
 | States | empty, loading, error, long content present | `states.md` list |
 | Without script / reduced motion | final state renders | reload with scripts off; emulate reduced motion |
 | Assumed content | every inferred item is marked and listed | compare code to the plan's Assumed list |
 
 Result per row: PASS | WARN | FAIL | OPEN (not measured).
+
+Browser rows: with a browser tool, load the page at 1440 wide and at 390 wide, paste the contents of `scripts/measure.js` into the page's JS evaluation and read the JSON it returns (it judges nothing; apply the rules above). Image backgrounds are skipped for contrast, so check those by eye. Headless Chrome won't go below 500 wide; use the browser tool's real resize for 390.
 
 ## Rounds
 
@@ -64,4 +68,4 @@ End the reply with the table, the waivers, then **Client must supply**.
 
 ## Automatic check
 
-`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, headline length and section count against the plan. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); an install anywhere else skips the hook silently and the prose gate still applies. The browser rows (contrast, tap targets, overflow, states, no-script render) stay with the model.
+`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, em dashes (budget 2), headline length and section count against the plan. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `em-dash`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); an install anywhere else skips the hook silently and the prose gate still applies. The browser rows (contrast, tap targets, overflow, states, no-script render) stay with the model.

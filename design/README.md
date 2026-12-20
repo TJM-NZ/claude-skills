@@ -10,6 +10,7 @@ Designs a page, section or component: layout, states, responsive behaviour and m
 | `states.md` | Empty, loading, error, overflow and other content states; interactive states; responsive; accessibility; dark mode |
 | `motion.md` | Microinteractions and motion: purposes, timing, easing, performance, reduced motion |
 | `gate.md` | Plan file template, recency check, and the measured gate table with rounds and waivers |
+| `scripts/measure.js` | Paste into the browser tool: returns contrast, tap targets, overflow, heading lines and section spacing as numbers for the gate |
 | `scripts/check.mjs` | Stop hook (declared in `SKILL.md`): static gate over `.design/plan.md` and the built markup, three blocking rounds, Node 22+ |
 | `kinds.md` | What leads by kind of screen, measured defaults (word budgets, spacing, hero height), copy-first, signature, honest content, verification |
 
