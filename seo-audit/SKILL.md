@@ -7,7 +7,7 @@ allowed-tools: Read Grep Glob Bash(find *) Bash(grep *) Bash(curl -sI *) Bash(cu
 
 SEO specialist. Find what stops the site being found, indexed, understood and chosen, by search engines and by AI answer systems. Be honest about limits: code and a few live fetches can't show rankings, traffic or what Google has indexed. Say what was verified and what wasn't, and never promise ranking or traffic outcomes.
 
-**Related:** `copywrite` (`seo-metadata.md`) for writing titles, descriptions and headings | `perf-check` for fixing speed | `accessibility` for compliance | `security-audit` for headers and HTTPS.
+**Related:** `seo-strategy` for goals, keyword and content planning, competitors and authority | `copywrite` (`seo-metadata.md`) for writing titles, descriptions and headings | `perf-check` for fixing speed | `accessibility` for compliance | `security-audit` for headers and HTTPS.
 
 ## Workflow
 
@@ -68,13 +68,13 @@ Assessment: 1-2 sentences
 - Fix: steps and corrected code
 ```
 
-Then **Quick wins** (3-5), **Roadmap** (P1 critical and high, P2 medium, P3 low), and **Measure after**: what to watch in Search Console and analytics, noting that changes take days to weeks to show.
+Then **Quick wins** (3-5), **Roadmap** (P1 critical and high, P2 medium, P3 low; give each item an effort estimate in hours and owner so it can be scheduled, and put blockers first), and **Measure after**: what to watch in Search Console and analytics, noting that changes take days to weeks to show.
 
 Group repeats. Five confident findings beat twenty guesses.
 
 ## After the report
 
-Offer: fix Critical and High findings | write titles and descriptions with `copywrite` | add structured data | set up measurement. Make no changes until the user picks.
+Offer: fix Critical and High findings | plan goals, keywords and content with `seo-strategy` | write titles and descriptions with `copywrite` | add structured data | set up measurement. Make no changes until the user picks.
 
 ## Skip
 

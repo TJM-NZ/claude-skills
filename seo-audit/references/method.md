@@ -22,6 +22,15 @@ Ask for Search Console access or exports when available: **Page indexing** (reas
 
 Always ask which pages and queries matter most.
 
+### Traffic drop: decision order
+
+1. **Is it real?** Compare Search Console clicks with analytics. A mismatch usually means a broken or consent-blocked analytics tag, not lost rankings. Check Google's Search Status Dashboard for incidents.
+2. **When?** Pin the start date; overlay confirmed core or spam updates and your own deploys (`git log`). Allow a week after a rollout finishes, then compare equal-length whole-week windows.
+3. **Which signal moved?** Impressions flat or up with clicks and CTR down: answer surfaces (AI Overviews, snippets) are absorbing clicks. Positions fell: quality or relevance reassessment, or a technical regression. Impressions fell with positions steady: demand dropped, check seasonality.
+4. **Segment** by page, query (branded vs not), country and device before choosing a fix.
+5. **Rule out** manual actions and security issues (separate reports), then technical causes below.
+6. **Act on one hypothesis at a time** and record its date.
+
 ## Live checks
 
 Use `WebFetch` for page content and `curl -sI` for headers. Do each for the homepage, 2-3 key page templates and a known missing URL.

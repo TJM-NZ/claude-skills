@@ -50,6 +50,7 @@ A collection of professional skills for [Claude Code](https://claude.com/claude-
 | Skill | What it does |
 |-------|-------------|
 | `seo-audit` | SEO and AI-discoverability audit from a problem statement — crawl/indexing, on-page, structured data, page experience, AI answer visibility; live checks, evidence-labelled findings |
+| `seo-strategy` | SEO and AI-search strategy, site-agnostic — infers business model and goals from the repo, then plans KPIs and baseline, keyword/intent map, competitor and SERP read, content architecture, authority and an effort-scored roadmap |
 
 ### Copywriting
 
@@ -125,6 +126,7 @@ ln -s ~/claude-skills/accessibility accessibility
 
 # SEO & discoverability
 ln -s ~/claude-skills/seo-audit seo-audit
+ln -s ~/claude-skills/seo-strategy seo-strategy
 
 # Copywriting
 ln -s ~/claude-skills/copywrite copywrite
@@ -154,6 +156,7 @@ ln -s ~/claude-skills/retention-audit retention-audit
 /security-audit       # Attack-surface-based security review
 /accessibility        # WCAG 2.2 AA accessibility audit
 /seo-audit            # SEO + AI discoverability audit
+/seo-strategy         # SEO goals, keyword map, competitors, roadmap
 /copywrite            # Write copy for any touchpoint
 /design               # Design a section or component, including motion
 /design-system        # Establish design tokens (run once)
