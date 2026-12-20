@@ -41,6 +41,23 @@ Statuses: **exists** (page matches intent), **weak** (page exists but misses int
 - **Refresh vs new.** Refresh an existing page when it is more than about a year old on a stable topic, ranks on page two or three, or its intent has drifted. Publish new when no page can match the intent. Merge and redirect when two pages split the same query.
 - **Cannibalisation.** Two pages ranking for one query: pick the stronger, merge the other into it with a 301, and update internal links.
 
+## Page-type structure
+
+Match the structure to the page's job; the live SERP shows what readers of that query expect. Use as a starting template, then check against the SERP leaders. Practitioner unless noted.
+
+| Page type | Structure | Evidence to include | Common failure |
+|-----------|-----------|---------------------|----------------|
+| Guide or article | Answer in the opening, then sections as questions the SERP shows; summary or next step | Named sources, own examples or data, author and update date | Generic overview that restates the top results |
+| Tool or calculator | The tool above the fold, then how it works, the formula or method, worked examples, FAQs | Method and sources for formulas, tested examples | Tool hidden below long text, or no explanation of the maths |
+| Comparison or alternatives | Verdict or criteria first, table of options, per-option sections, who each suits | Facts you checked, dates, what was tested, honest drawbacks | Self-promotion with no real drawbacks, stale pricing |
+| Product or listing | Name, key facts and price, images, options, reviews, shipping and returns, related items | Real specs and reviews, markup that matches the page | Thin text, duplicated manufacturer copy |
+| Hub or category | Short intro, clearly grouped links with descriptive anchors, filters | Curation that adds judgement | A bare link list, or indexable filter permutations |
+| Entity page from user content (recipe, profile, listing) | Template with a descriptive title, a summary, structured fields, related items | Template-level markup, author attribution, quality gate on what gets indexed | Thin or duplicate submissions indexed at scale |
+| Docs or reference | Task-oriented headings, definition first, examples, links to related pages | Accurate, versioned details | Outdated pages with no dates |
+| Location or service | Service and area details, proof (reviews, photos, credentials), contact | Real details, consistent name, address and phone | Near-identical pages with swapped place names |
+
+Across types: descriptive title and H1 that don't exaggerate, headings that describe their sections, scannable lists and tables where content fits, internal links in and out, and passages that make sense when quoted alone. Google's documented bar for content is original information and analysis, substantial value compared with other results, and clear sourcing and authorship (see `seo-audit/references/page-scorecard.md`).
+
 ## Content briefs
 
 For each new or refreshed page, give the writer: primary query and intent, the question to answer in the first paragraph, subtopics from the SERP, what original value the page adds (data, experience, examples, a tool), who the author is, internal links in and out, and the call to action. Titles and copy are written with `copywrite`.

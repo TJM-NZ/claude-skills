@@ -78,7 +78,7 @@ Five well-reasoned moves beat fifty keywords.
 
 ## After the plan
 
-Offer: run `seo-audit` on the blockers the plan depends on | write briefs and titles with `copywrite` | draft the keyword-to-page map as a file | set up measurement (Search Console, analytics events) | build the first cluster. Make no changes until the user picks.
+Offer: run `seo-audit` on the blockers the plan depends on, or its page scorecard on the pages the plan relies on | write briefs and titles with `copywrite` | draft the keyword-to-page map as a file | set up measurement (Search Console, analytics events) | build the first cluster. Make no changes until the user picks.
 
 ## Skip
 

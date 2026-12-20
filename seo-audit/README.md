@@ -11,6 +11,7 @@ SEO and AI-discoverability audit. Starts from the problem (launch, traffic or in
 | `on-page.md` | Titles, descriptions, headings, content and search intent, URLs, links, images |
 | `structured-data.md` | JSON-LD, rich-result eligibility, validation |
 | `page-experience.md` | Core Web Vitals, mobile-first indexing, interstitials, HTTPS |
+| `page-scorecard.md` | 0-5 per-page rubric on eight dimensions (intent, originality, sourcing, trust, structure, internal links, external authority, technical), weighted by page role; a diagnostic, not a ranking predictor |
 | `ai-discoverability.md` | AI crawler access by purpose, extractable content, evidence-backed content signals, entities, measurement |
 | `frameworks.md` | Where each setting lives in Next.js, Nuxt, Astro, SvelteKit, Remix, Gatsby, WordPress and plain SPAs |
 
@@ -18,7 +19,7 @@ SEO and AI-discoverability audit. Starts from the problem (launch, traffic or in
 
 1. Establishes the situation and which pages matter.
 2. Detects the stack and rendering mode (server, static or client-rendered).
-3. Runs a Full, Quick, AI-visibility or Custom scope.
+3. Runs a Full, Quick, AI-visibility, Page scorecard or Custom scope.
 4. Fetches robots.txt, sitemap, headers, redirects and raw HTML when a URL is available; otherwise it is marked code-only.
 5. Reports findings by impact and evidence level, with a "Verify" step for each and a plan for measuring afterwards.
 

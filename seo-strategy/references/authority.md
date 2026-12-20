@@ -22,6 +22,36 @@ Evidence level for this module is mostly **Practitioner**: practitioners treat l
 
 Per tactic, state the asset needed, who owns it, the hours, and what success looks like (links or mentions from relevant sites, not a raw count).
 
+## Evaluating a link or a link profile
+
+Practitioner criteria (no search engine publishes link weights; metrics like DR, DA and Authority Score are third-party estimates, read relative to your competitors, never as absolute grades). Rate a link 0-5 overall (consistent with `seo-audit` scorecards) using these tests. A paid, exchanged or automated origin without correct `rel` caps the rating at 1; weak relevance caps it at 2:
+
+| Test | Good sign | Bad sign |
+|------|-----------|----------|
+| Relevance | The linking page and its site cover a related topic | Unrelated site, or a page that exists only to hold links |
+| Real audience | The linking page gets search or referral traffic | No traffic, no history |
+| Editorial context | Inside body text, where it helps the reader | Footer, sidebar, sitewide, signature |
+| Anchor | Mostly brand, URL or natural phrases | Repeated exact-match commercial anchors (a thin heuristic: many guides suggest keeping them a small share) |
+| Origin | Given freely, or earned by something worth citing | Paid, exchanged, requested by contract or automated |
+| Qualification | Correct `rel` where needed | Paid link passing ranking credit |
+
+Profile-level: look for a mix of sources, steady growth, anchors that look natural and no sudden spikes from low-quality sites. Check Search Console's Links report first (it's the user's own data); use a link tool's export only if available and cite it.
+
+### `rel` values (Documented)
+
+| Link | Value |
+|------|-------|
+| Advertisement or paid placement | `sponsored` (`nofollow` is still acceptable) |
+| User-generated content (comments, forums) | `ugc` |
+| Anything you don't want to vouch for | `nofollow` |
+| Normal editorial link | none |
+
+Google treats link spam as links created "primarily for the purpose of manipulating search rankings". Its examples include buying or selling links for ranking, excessive link exchanges, automated link creation, requiring a link in a contract without letting the owner qualify it, advertorials or guest posts with paid, optimised-anchor links, low-quality directories, forum signatures with optimised links, and low-value content made to manipulate linking.
+
+### Distributed links (widgets, embeds, badges, themes, footers)
+
+Google lists "keyword-rich, hidden, or low-quality links embedded in widgets that are distributed across various sites" and "widely distributed links in the footers or templates of various sites" as link spam. A widget or embed that places a link on many third-party sites is a link-building asset only if the link is a plain, visible attribution that gives readers something useful (a credit, a link to the source recipe or tool), not a keyword anchor or a hidden one. Before planning an embed as an authority play, read the code that outputs the link, and consider `nofollow` or `sponsored` where there's doubt. Treat an unaudited distributed link as a risk, not an asset.
+
 ## Brand mentions and AI answers
 
 AI answer systems cite sources they can find and trust. Practitioners point to mentions on authoritative third-party pages, original sourced content and a consistent entity as the levers. Treat as Practitioner. Measure with a fixed prompt set; don't promise citations.

@@ -13,7 +13,7 @@ SEO specialist. Find what stops the site being found, indexed, understood and ch
 
 1. **Problem statement.** Load `references/method.md`. Establish the situation (launch, traffic or indexing drop, migration or redesign, general hygiene, AI visibility), the site URL, key pages or queries, and whether Search Console data is available. The situation decides where to look first.
 2. **Detect stack and rendering.** Glob manifests and framework config. Determine whether pages are server-rendered, statically generated or client-rendered, since that decides whether content and metadata reach crawlers in the initial HTML. Read only the matching section of `references/frameworks.md`.
-3. **Scope.** Offer: **Full** | **Quick** (crawl-index, on-page, structured-data) | **AI visibility** (ai-discoverability, crawl-index) | **Custom**.
+3. **Scope.** Offer: **Full** | **Quick** (crawl-index, on-page, structured-data) | **AI visibility** (ai-discoverability, crawl-index) | **Page scorecard** (one URL, or a sample per template, rated 0-5 on eight dimensions) | **Custom**.
 4. **Live checks** when a URL is available (recipes in `method.md`): robots.txt, sitemap, status codes and redirects of key URLs, response headers, raw vs rendered HTML. With no URL, say the audit is **code-only**.
 5. **Analyse.** Load the chosen modules. Grep results are leads, so read the code and confirm. Prioritise by how important the affected pages are.
 6. **Report.**
@@ -24,6 +24,7 @@ SEO specialist. Find what stops the site being found, indexed, understood and ch
 | `on-page.md` | titles, descriptions, headings, content and intent, URLs, links, images |
 | `structured-data.md` | JSON-LD, eligibility, validation |
 | `page-experience.md` | Core Web Vitals, mobile-first indexing, interstitials, HTTPS |
+| `page-scorecard.md` | 0-5 rubric per page: intent fit, originality, sourcing, trust, structure, internal links, external authority, technical eligibility; weighted by page role |
 | `ai-discoverability.md` | AI crawler access, extractable content, evidence-backed content signals, entities, measurement |
 | `frameworks.md` | where each setting lives in common stacks |
 
