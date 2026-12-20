@@ -12,6 +12,7 @@ Kind: <kind> | Primary action: <label> -> <target>
 Direction: <concept name> | Signature: <what is remembered> | <how built>
 Unlike: <what differs from the default for this kind>
 Tokens: <design system doc or "codebase tokens in <path>">
+Files: <comma-separated files or folders that hold the markup, relative to the project root>
 
 ## Copy
 H1: ... | Lead: ... | Buttons: ... (2-4 words each)
@@ -25,6 +26,9 @@ H1: ... | Lead: ... | Buttons: ... (2-4 words each)
 
 ## Assumed (client must supply)
 - <fact, price, photo or claim inferred, not given>
+
+## Waivers
+- <check id>: <reason, a full sentence>
 ```
 
 **Recency:** before choosing directions, read earlier `.design/*.md` files and recent `git log` for the project. Don't repeat a concept, signature or section structure already used on a sibling screen unless the user asks for consistency.
@@ -57,3 +61,7 @@ Result per row: PASS | WARN | FAIL | OPEN (not measured).
 4. More than five waivers means the plan is wrong; go back to Step 4.
 
 End the reply with the table, the waivers, then **Client must supply**.
+
+## Automatic check
+
+`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, headline length and section count against the plan. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); an install anywhere else skips the hook silently and the prose gate still applies. The browser rows (contrast, tap targets, overflow, states, no-script render) stay with the model.

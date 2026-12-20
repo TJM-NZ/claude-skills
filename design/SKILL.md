@@ -4,6 +4,12 @@ description: Design a page, section or component, including layout, states, resp
 when_to_use: User asks to design or redesign a page, section or component, "make this look better", "UI for", "mockup", "layout", "landing page design", or asks about animation, microinteractions, hover effects, transitions, motion or interaction design
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(find *) Bash(grep *)
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'for d in "$CLAUDE_PROJECT_DIR/.claude/skills/design" "$HOME/.claude/skills/design"; do [ -f "$d/scripts/check.mjs" ] && exec node "$d/scripts/check.mjs"; done'
+          timeout: 30
 ---
 
 Designer-engineer. Design for the job the screen does, then give it identity. Present a direction before any code; build only after the user approves.
