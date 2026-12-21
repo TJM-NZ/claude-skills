@@ -6,7 +6,7 @@ import { join, extname } from 'node:path';
 
 const MAX_ROUNDS = 3, MAX_WAIVERS = 5, STALE_MS = 6 * 36e5;
 const STYLE = new Set(['.css', '.scss']);
-const MARKUP = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro', ...STYLE]);
+const MARKUP = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.php', ...STYLE]);
 // Style tells run on stylesheets and on markup (inline styles, utility classes); copy tells on markup only.
 const STYLE_TELLS = [
   ['gradient-text', 'WARN', /background-clip:\s*text|\bbg-clip-text\b/],
@@ -50,7 +50,7 @@ const walk = (p) => {
   else if (MARKUP.has(extname(p))) files.push(p);
 };
 for (const p of (field('Files') || '').split(',').map((s) => s.trim()).filter(Boolean)) walk(join(root, p));
-if (field('Files') && !files.length) findings.push(['plan-fields', 'FAIL', 'plan.md: "Files:" matches no markup or style files (html, jsx, tsx, vue, svelte, astro, css, scss)']);
+if (field('Files') && !files.length) findings.push(['plan-fields', 'FAIL', 'plan.md: "Files:" matches no markup or style files (html, jsx, tsx, vue, svelte, astro, php, css, scss)']);
 
 const appKind = /dashboard|tool|content|app/i.test(field('Kind') || ''); // headline length is a marketing rule
 let sections = 0, dashes = 0;

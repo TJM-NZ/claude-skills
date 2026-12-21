@@ -92,3 +92,8 @@ test('a plan whose Files holds only a stylesheet is accepted', () => {
   const cwd = project(GOOD, PLAN.replace('Files: src', 'Files: src/site.css'), { 'site.css': 'a { color: red }' });
   assert.equal(run(cwd).out?.reason?.match(/plan-fields/), undefined);
 });
+
+test('PHP templates are scanned like markup', () => {
+  const cwd = project('', PLAN.replace('Files: src', 'Files: src/page.php'), { 'page.php': '<?php get_header(); ?><section><h1>Unlock</h1></section><section><h2>Menu</h2></section>' });
+  assert.match(run(cwd).out.reason, /FAIL slop: src\/page\.php/);
+});
