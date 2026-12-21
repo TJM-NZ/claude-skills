@@ -46,6 +46,7 @@ Before reporting done, measure each row and fill the table in the reply. Measure
 | Slop words | all | 0 hits | `grep -rniE` with the pattern in `de-slop/references/tells-copy.md` |
 | Token use | all | no raw colour, size or radius that duplicates a token | grep the changed files |
 | Contrast | all | body 7:1 target, 4.5:1 minimum, both themes; WARN below 16px body text | `measure.js` `contrast` |
+| Type and colour | all | body 16px or more, prose 45-75 characters, headings balanced, no grey text on colour, controls and focus ring 3:1 | computed styles, grep the changed styles, `type-colour.md` |
 | Tap targets | all | 44px or more; under 32px is a FAIL | `measure.js` `targets` |
 | Overflow | all | none at 1440 or 390; no clipped headline | `measure.js` `overflow` plus screenshot |
 | Heading lines | all | h1 at most 2 lines at every width; h2 at most 2 at 1440, 3 at 390 | `measure.js` `headings` |
@@ -67,6 +68,12 @@ Result per row: PASS | WARN | FAIL | OPEN (not measured) | N/A (row doesn't appl
 
 Browser rows: with a browser tool, load the page at 1440 wide and at 390 wide, paste the contents of `scripts/measure.js` into the page's JS evaluation and read the JSON it returns (it judges nothing; apply the rules above). Image backgrounds are skipped for contrast, so check those by eye. Headless Chrome won't go below 500 wide; use the browser tool's real resize for 390.
 
+## Independent check
+
+The builder grades its own work, so the browser rows get a second reader. With an agent tool, once the table is filled, start a fresh agent and give it only: the plan file, the built file paths, the page URL or how to run it, the rules in the table above for the rows Contrast, Type and colour, Tap targets, Overflow, Heading lines, Hero, Pictures and States, and the `scripts/measure.js` instructions. Do not pass your table or your conclusions; it measures and looks for itself and returns one line per row (PASS, WARN, FAIL with the value read).
+
+Compare. Where its result is worse than yours, the row is FAIL until re-measured and the difference explained. Where it can't measure (no browser), the row stays as you had it and the reply says "not independently checked". No agent tool: say "self-checked".
+
 ## Rounds
 
 1. FAIL rows: fix, then re-measure only the affected rows. Three rounds at most.
@@ -78,4 +85,4 @@ End the reply with the table, the waivers, then **Client must supply**.
 
 ## Automatic check
 
-`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, banned button labels, exclamation marks, `#` links, em dashes (budget 2), headline length and section count against the plan. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `em-dash`, `button-label`, `exclamation`, `dead-link`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); if it isn't there, or Node is missing or older than 22, the hook blocks once with `DESIGN GATE NOT RUNNING: ...` so the agent tells the user what to install, then lets go (it never loops). Until fixed, run the prose gate and say the static check was skipped. The browser rows (contrast, tap targets, overflow, heading lines, spacing, pictures, states, no-script render) use `measure.js` and the model's own checks.
+`scripts/check.mjs` runs as a Stop hook (declared in `SKILL.md`) and checks the static rows without a browser: plan fields, slop words, placeholder data, stock copy, banned button labels, exclamation marks, `#` links, em dashes (budget 2), headline length and section count against the plan, plus style tells (WARN only) in stylesheets and markup: `gradient-text`, `transition-all`, `bounce`, `side-stripe`, `hard-shadow`, `tight-tracking`, `marquee`, `justified`. `Files:` may list `.css` and `.scss` as well as markup; stylesheets get only the style tells. It reads `.design/plan.md`, is silent when none exists, and blocks finishing for three rounds before letting go. Check ids for waivers: `slop`, `placeholder`, `stock-copy`, `em-dash`, `button-label`, `exclamation`, `dead-link`, `headline`, `plan-match`. `plan-fields` can't be waived. Node 22+ only, no dependencies. The hook finds the script at `.claude/skills/design/` in the project or `~/.claude/skills/design/`, because `${CLAUDE_SKILL_DIR}` doesn't expand in hook commands (tested on Claude Code 2.1.312); if it isn't there, or Node is missing or older than 22, the hook blocks once with `DESIGN GATE NOT RUNNING: ...` so the agent tells the user what to install, then lets go (it never loops). Until fixed, run the prose gate and say the static check was skipped. The browser rows (contrast, tap targets, overflow, heading lines, spacing, pictures, states, no-script render) use `measure.js` and the model's own checks.

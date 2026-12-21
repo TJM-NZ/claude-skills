@@ -55,6 +55,14 @@ grep -rhoE "font-family: *[^;]+" <src> | sort | uniq -c | sort -rn
 | Same photo, or the same subject, repeated across a page | Out of material, so it recycles | The repeat is deliberate (a logo, a signature) |
 | Gradient, texture or grey box where the product photo should be | Placeholder shipped | Never for a physical product |
 | Routine arrows (`→`) on every link and button | Reflex affordance | The arrow marks real direction or navigation |
+| A thick one-sided border down a rounded card or alert (`border-left: 4px`, `border-l-4`) | The stock callout; a full border, tint or leading icon says the same | Quoted text or a changelog rule that is the page's one signature |
+| Hard offset shadow (`box-shadow: 4px 4px 0 #000`) | Neo-brutalist costume applied to a product that isn't | The whole page is built in that language and the rest agrees with it |
+| Sparklines, progress rings or soft-shadowed rounded rectangles standing in for content | Chart-shaped decoration, no data behind it | They plot real values the reader uses |
+| Monospace as a "technical" costume on headings, labels or buttons | Signals "dev tool" without being one | The text is code, data or a terminal |
+| Cream or beige background with a serif display and a terracotta accent | The second stock look, after purple gradients | Chosen from the domain (a paper-based product) and carried through type and layout |
+| All-caps or justified body text | Costume or tidiness over readability | Short labels only |
+| Grey secondary text on a coloured surface | A tint from the surface's hue would hold contrast and read as designed | Contrast verified at 4.5:1 |
+| Extreme negative tracking (tighter than -0.04em) or `transition: all` as the base style | Effects pushed past usable | Display type set at huge size by choice |
 
 ## Check before reporting
 

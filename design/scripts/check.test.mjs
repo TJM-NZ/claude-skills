@@ -18,11 +18,12 @@ Files: src
 `;
 const GOOD = '<section><h1>Book a table</h1></section><section><h2>Tonight\'s menu</h2></section>';
 
-function project(html, plan = PLAN) {
+function project(html, plan = PLAN, extra = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'gate-'));
   mkdirSync(join(cwd, '.design')); mkdirSync(join(cwd, 'src'));
   writeFileSync(join(cwd, '.design', 'plan.md'), plan);
   writeFileSync(join(cwd, 'src', 'index.html'), html);
+  for (const [name, text] of Object.entries(extra)) writeFileSync(join(cwd, 'src', name), text);
   return cwd;
 }
 function run(cwd) {
@@ -76,4 +77,18 @@ test('long headlines are not flagged on app kinds', () => {
   const long = '<h1>One two three four five six seven eight nine ten eleven twelve</h1>' + GOOD;
   assert.equal(run(project(long, PLAN.replace('Kind: place', 'Kind: dashboard'))).out, null);
   assert.match(run(project(long)).out.reason, /FAIL headline/);
+});
+
+test('stylesheet and utility-class tells warn without blocking; style files skip copy and count checks', () => {
+  const css = 'h1 { background-clip: text; transition: all .3s; border-left: 4px solid red; box-shadow: 4px 4px 0 #000; letter-spacing: -0.05em; text-align: justify; animation: marquee 9s; }\n.a { animation: pulse 1s bounce; }\n/* — — — Unlock */';
+  const out = run(project(GOOD + '<p class="animate-bounce bg-clip-text">x</p>', PLAN, { 'site.css': css, 'site.scss': '.x{}' }));
+  assert.equal(out.out, null);
+  const warn = run(project('<p>Unlock</p>' + GOOD, PLAN, { 'site.css': css })).out.reason;
+  for (const id of ['gradient-text', 'transition-all', 'side-stripe', 'hard-shadow', 'tight-tracking', 'justified', 'marquee', 'bounce']) assert.match(warn, new RegExp(`WARN ${id}`));
+  assert.doesNotMatch(warn, /em-dash|plan-match|FAIL slop: src\/site\.css/);
+});
+
+test('a plan whose Files holds only a stylesheet is accepted', () => {
+  const cwd = project(GOOD, PLAN.replace('Files: src', 'Files: src/site.css'), { 'site.css': 'a { color: red }' });
+  assert.equal(run(cwd).out?.reason?.match(/plan-fields/), undefined);
 });

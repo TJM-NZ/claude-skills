@@ -65,7 +65,7 @@ Respect `prefers-reduced-motion: reduce`. Replace movement (slides, parallax, zo
 }
 ```
 
-That blanket rule is a fallback; better to define reduced variants for the specific animations that matter. Related WCAG criteria to verify against the W3C text: content that moves automatically for more than five seconds needs a way to pause, stop or hide it (2.2.2); no content flashing more than three times per second (2.3.1); motion triggered by interaction can be disabled (2.3.3, Level AAA).
+That blanket rule is a last resort: it also kills functional feedback and fires `animationend` at once, so audits flag it. Define reduced variants for the specific animations that matter. Related WCAG criteria to verify against the W3C text: content that moves automatically for more than five seconds needs a way to pause, stop or hide it (2.2.2); no content flashing more than three times per second (2.3.1); motion triggered by interaction can be disabled (2.3.3, Level AAA).
 
 ## Physical metaphor
 

@@ -32,6 +32,8 @@ Count the spacing and width values; a distribution dominated by one value on eve
 | Giant headings and generous padding on tools used all day | Wrong density for the task | Onboarding and empty states |
 | Alternating "text left, screenshot right" rows | Stock feature-row pattern | The screenshots are real and specific |
 | Hero leads with abstract art while the product or place is hidden below | The first screen doesn't show the offer | The art is the product (a creative tool, a gallery) |
+| Cards inside cards | Containers stacked for grouping that spacing would do | Never needed: flatten one level |
+| Big number, small label, supporting stats, accent (the hero-metric block) | The default proof strip; the numbers are often invented | The figures are real, sourced and the page's point |
 | Fewer than about five distinct section jobs on a long marketing page, or sections repeating one structure | Padding to length with the same block | The page is deliberately short |
 
 ## Check before reporting

@@ -31,6 +31,8 @@ Usability constraints first, then identity.
 - A section can be entirely neutral and be stronger for it.
 - Dark and light modes are each designed, not inverted. Contrast is checked in both.
 
+Numbers for type and colour: `type-colour.md`.
+
 ## Surfaces, borders and detail
 
 - Pick a border or shadow strategy and keep to it; mixed strategies look arbitrary.

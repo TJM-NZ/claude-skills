@@ -5,7 +5,19 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSy
 import { join, extname } from 'node:path';
 
 const MAX_ROUNDS = 3, MAX_WAIVERS = 5, STALE_MS = 6 * 36e5;
-const MARKUP = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro']);
+const STYLE = new Set(['.css', '.scss']);
+const MARKUP = new Set(['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte', '.astro', ...STYLE]);
+// Style tells run on stylesheets and on markup (inline styles, utility classes); copy tells on markup only.
+const STYLE_TELLS = [
+  ['gradient-text', 'WARN', /background-clip:\s*text|\bbg-clip-text\b/],
+  ['transition-all', 'WARN', /transition:\s*all\b|\btransition-all\b/],
+  ['bounce', 'WARN', /\banimate-(bounce|ping)\b|(animation|transition)[^;{}]*\b(bounce|elastic)\b/i],
+  ['side-stripe', 'WARN', /border-(left|right)(-width)?:\s*([3-9]|\d\d)px|\bborder-[lr]-(4|8|\[\d+px\])/],
+  ['hard-shadow', 'WARN', /box-shadow:\s*-?\d+px\s+-?\d+px\s+0(px)?\s+/],
+  ['tight-tracking', 'WARN', /letter-spacing:\s*-0\.(0[5-9]|[1-9])\d*em|\btracking-tighter\b/],
+  ['marquee', 'WARN', /<marquee|animation(-name)?:[^;{}]*marquee/i],
+  ['justified', 'WARN', /text-align:\s*justify|\btext-justify\b/],
+];
 const TELLS = [
   ['slop', 'FAIL', /seamless|effortless|elevate|unlock|supercharge|empower|revolutioni[sz]e|cutting-edge|next-generation|game-chang|streamline|leverage|robust|powerful|all-in-one|to the next level|reimagine|delve|tapestry/i],
   ['placeholder', 'FAIL', /John Doe|Jane (Doe|Smith)|Lorem ipsum|user@example|test@|Sarah (Johnson|Chen)|Alex (Johnson|Chen)|\bTBD\b|\bTODO\b|\[price\]/i],
@@ -38,17 +50,18 @@ const walk = (p) => {
   else if (MARKUP.has(extname(p))) files.push(p);
 };
 for (const p of (field('Files') || '').split(',').map((s) => s.trim()).filter(Boolean)) walk(join(root, p));
-if (field('Files') && !files.length) findings.push(['plan-fields', 'FAIL', 'plan.md: "Files:" matches no markup files (html, jsx, tsx, vue, svelte, astro)']);
+if (field('Files') && !files.length) findings.push(['plan-fields', 'FAIL', 'plan.md: "Files:" matches no markup or style files (html, jsx, tsx, vue, svelte, astro, css, scss)']);
 
 const appKind = /dashboard|tool|content|app/i.test(field('Kind') || ''); // headline length is a marketing rule
 let sections = 0, dashes = 0;
 for (const f of files) {
   const text = readFileSync(f, 'utf8');
   const rel = f.slice(root.length + 1);
-  for (const [id, level, re] of TELLS) {
-    const lines = text.split('\n');
+  const style = STYLE.has(extname(f));
+  const lines = text.split('\n');
+  for (const [id, level, re] of style ? STYLE_TELLS : [...TELLS, ...STYLE_TELLS])
     lines.forEach((l, i) => { const m = l.match(re); if (m) findings.push([id, level, `${rel}:${i + 1} "${m[0]}"`]); });
-  }
+  if (style) continue;
   if (!appKind) for (const m of text.matchAll(/<h([12])[^>]*>([\s\S]*?)<\/h\1>/g)) {
     const words = m[2].replace(/<[^>]*>|\{[^}]*\}/g, ' ').trim().split(/\s+/).filter(Boolean).length;
     if (words > 11) findings.push(['headline', 'FAIL', `${rel}: h${m[1]} has ${words} words (max 11)`]);

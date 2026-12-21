@@ -35,6 +35,9 @@ Count how many distinct motion recipes exist and whether each carries a purpose.
 | Buttons with no distinct pressed, disabled or loading state | Only hover was styled | The design system defines all states |
 | `outline: none` with no replacement focus style | Removed and never replaced (an accessibility failure) | A custom focus ring exists |
 | Heavy animation and no reduced-motion handling | Motion added without a fallback | Motion is minimal |
+| Marquee or auto-scrolling logo strip | Motion for its own sake; a loop over 5s with no pause also fails WCAG 2.2.2 | A static row, or a pause control is present |
+| Global `animation-duration: 0.01ms !important` as the only reduced-motion handling | Kills functional feedback too | Specific reduced variants exist and the blanket rule is a backstop |
+| Hover that moves the thing under the pointer or its neighbours | Target jitters at the edge | A child lifts, not the hovered element |
 | Every action blocks on a spinner | Default request/response flow | The action can fail in ways that matter |
 
 ## Check before reporting

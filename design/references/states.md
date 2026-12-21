@@ -20,7 +20,11 @@ Write the real text for each (or run `copywrite`). Placeholder text hides proble
 
 ## Interactive states
 
-Default, hover, focus-visible, active, disabled, pending, selected, error. Take them from the design system's component rules; define any that are missing. Hover is a bonus on touch devices, never the only route to something.
+Default, hover, focus-visible, active, disabled, pending, selected, error. Take them from the design system's component rules; define any that are missing. Hover is a bonus on touch devices, never the only route to something: gate hover styles on `@media (hover: hover)` and size targets for `(pointer: coarse)`.
+
+Custom controls (sliders, drag surfaces, scroll strips): test the primary gesture by touch, scroll across it, and clear the dragging state on `pointercancel`, `lostpointercapture` and `blur`. A screenshot checks layout, never a gesture.
+
+Destructive actions: the button names the verb and object ("Delete 3 photos"), never Yes, No, OK or Submit. Prefer undo over a confirmation where recovery is safe.
 
 ## Responsive
 
@@ -28,7 +32,9 @@ Mobile is a different layout of the same priorities, not a squashed desktop.
 
 - Decide content priority first: what stays, what moves, what collapses, what goes.
 - Navigation pattern per breakpoint.
-- Touch targets at least 24x24 CSS px (44 preferred); spacing so adjacent targets aren't mis-tapped.
+- Touch targets 44px (the gate fails under 32; WCAG 2.5.8's own floor is 24x24 CSS px); spacing so adjacent targets aren't mis-tapped.
+- Notched screens: `viewport-fit=cover` with `env(safe-area-inset-*)` on fixed bars. Images: `srcset` and `sizes`.
+- Text expansion: give labels and buttons 30-40% spare room; a localised label that wraps or clips is a bug.
 - Tables and dense data: a mobile strategy (card list, horizontal scroll with a cue, key columns only).
 - Breakpoints from the content, not device names.
 - Test at the narrowest width you support and at wide screens, where measure and line length can get out of hand.
