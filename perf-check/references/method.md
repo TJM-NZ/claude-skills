@@ -38,7 +38,7 @@ Code reading can't replace these. Name the one that fits in each finding's "Veri
 | Database | `EXPLAIN (ANALYZE)`, slow query log, `pg_stat_statements`, query counts per request |
 | CPU | Node `--cpu-prof` or clinic, Python `cProfile` or py-spy, Go `pprof`, flame graphs |
 | Memory | Heap snapshots (diff two), `tracemalloc`, Go heap profile, RSS over time under load |
-| Frontend (lab) | Lighthouse, browser Performance panel |
+| Frontend (lab) | Lighthouse (how to run: `frontend.md`), browser Performance panel |
 | Frontend (field) | Real-user monitoring or CrUX. Lab data diagnoses; field data is the truth. |
 | Bundle | Bundle analyzer or source-map explorer for your build tool |
 | Load | k6, wrk, Locust, or a repeatable script against a realistic data set |

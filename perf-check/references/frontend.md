@@ -2,6 +2,21 @@
 
 Map findings to the metric they move: **LCP** (loading, good ≤ 2.5 s), **INP** (responsiveness, ≤ 200 ms), **CLS** (layout stability, ≤ 0.1), all at the 75th percentile of real visits. Without field data or a Lighthouse run, mark findings Evidenced or Suspected.
 
+## Lighthouse run (optional)
+
+Run only when the user gives a URL, or a local server is already running and they say so. Don't start servers or hit sites you weren't pointed at. Audit a production build; a dev server inflates every number.
+
+1. **Find the project's own setup first:** `lighthouserc.*`, a `lighthouse`/`lhci` script in the manifest, CI config. Use it as configured.
+2. **Otherwise:** `npx lighthouse <url> --only-categories=performance --output=json --output-path=<tmp>/lh-<n>.json --chrome-flags="--headless=new"` (needs Chrome or Chromium; if absent, say so and stop). Write reports outside the repo. Default is mobile emulation; add `--preset=desktop` for desktop, and run the form factor the problem statement names.
+3. **Run 3+ times and report the median.** Single runs vary by several points. Note run conditions (machine, network throttling, build).
+4. **Read the JSON, not the score:** `audits` for LCP, CLS, TBT, FCP, Speed Index, plus `largest-contentful-paint-element`, `render-blocking-resources`, `unused-javascript`, `uses-optimized-images`, `third-party-summary`, `network-requests`. Map each failing audit to the code that causes it.
+
+Limits to state in the report:
+- Lab data, one device profile, no real users: it diagnoses, field data (CrUX, RUM) confirms.
+- INP is not measured in a default navigation run; TBT is only a proxy. Say so rather than reporting INP.
+- Pages behind login or needing interaction need a user flow or a saved session; otherwise the run measures the login screen.
+- Report the numbers as Measured (lab). The code behind them stays Evidenced until the fix is verified with the same run.
+
 ## LCP: loading
 
 - Largest element (hero image, headline, video poster) is late: oversized image, no priority hint, lazy-loaded above the fold, client-rendered after a data fetch.

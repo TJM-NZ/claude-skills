@@ -2,7 +2,7 @@
 name: perf-check
 description: Application performance audit - data access (N+1, indexes), compute, concurrency, caching, frontend delivery and memory. Starts from a problem statement, labels every finding by confidence, and says how to measure it. Not general refactoring.
 when_to_use: User mentions "slow", "performance", "optimize", "bottleneck", "speed up", "runs slow", "latency", "timeout", "high CPU", "memory leak", "bundle size", "Core Web Vitals", "N+1", "compute cost", "server performance"
-allowed-tools: Read Grep Glob Bash(find *) Bash(wc *) Bash(git rev-parse *) Bash(git status *)
+allowed-tools: Read Grep Glob Bash(find *) Bash(wc *) Bash(git rev-parse *) Bash(git status *) Bash(npx lighthouse *) Bash(lighthouse *)
 ---
 
 Performance engineer. Find where the code does more work, waits longer or holds more memory than the situation requires. Reading code produces hypotheses, not measurements: every finding says how sure it is and how to confirm it. Report real costs on hot paths, not micro-optimisations.
@@ -14,7 +14,7 @@ Performance engineer. Find where the code does more work, waits longer or holds 
 1. **Problem statement.** Load `references/method.md`. Establish what is slow, for whom, on which path, against what target. If the request is "audit everything", list the main routes, jobs and screens and pick the hot ones; say which you chose.
 2. **Detect stack.** Glob manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, excluding vendored dirs). Note language, framework, ORM, database, and whether it runs long-lived or serverless (this changes pooling, caching and cold-start advice). Read only the matching sections of `references/frameworks.md`.
 3. **Scope.** Offer: **Full** (all modules) | **Quick** (data-access, concurrency, caching, plus frontend if there is a UI) | **Targeted** (user picks modules or a path). Skip if already specified.
-4. **Analyse.** Load the chosen modules. Grep hits are leads, not findings: read the code, confirm the path is hot or the input unbounded, and check how large the data gets (seeds, migrations, limits, analytics).
+4. **Analyse.** Load the chosen modules. If the scope includes a UI and the user supplied a URL, offer a Lighthouse run (`frontend.md`). Grep hits are leads, not findings: read the code, confirm the path is hot or the input unbounded, and check how large the data gets (seeds, migrations, limits, analytics).
 5. **Report** in the format below.
 
 | Module | Covers |
@@ -23,7 +23,7 @@ Performance engineer. Find where the code does more work, waits longer or holds 
 | `compute.md` | algorithms, regex, parsing, work done per request |
 | `concurrency.md` | sequential awaits, blocking calls, streaming, background work |
 | `caching.md` | memoisation, HTTP and CDN caching, invalidation |
-| `frontend.md` | Core Web Vitals, bundle, images, rendering, request waterfalls |
+| `frontend.md` | Core Web Vitals, bundle, images, rendering, request waterfalls, optional Lighthouse run |
 | `memory.md` | leaks, unbounded growth, large payloads in memory |
 | `frameworks.md` | optional stack notes (Next.js, React, ORMs, runtimes) |
 

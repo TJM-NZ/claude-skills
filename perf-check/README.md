@@ -10,7 +10,7 @@ Application performance audit. Starts from a problem statement (what is slow, fo
 | `compute.md` | Nested iteration, regex, parsing, objects rebuilt per call |
 | `concurrency.md` | Sequential awaits, blocking the event loop, streaming, background work |
 | `caching.md` | Memoisation, HTTP and CDN caching, invalidation, stampedes |
-| `frontend.md` | Core Web Vitals (LCP, INP, CLS), bundle, images, rendering, waterfalls |
+| `frontend.md` | Core Web Vitals (LCP, INP, CLS), bundle, images, rendering, waterfalls, optional Lighthouse run |
 | `memory.md` | Leaks, unbounded growth, large payloads in memory |
 | `frameworks.md` | Optional notes: Next.js, serverless, React, ORMs, runtimes |
 | `method.md` | Problem statement, targets, measurement recipes, verifying fixes |
