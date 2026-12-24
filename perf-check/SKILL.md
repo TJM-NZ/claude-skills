@@ -23,7 +23,7 @@ Performance engineer. Find where the code does more work, waits longer or holds 
 | `compute.md` | algorithms, regex, parsing, work done per request |
 | `concurrency.md` | sequential awaits, blocking calls, streaming, background work |
 | `caching.md` | memoisation, HTTP and CDN caching, invalidation |
-| `frontend.md` | Core Web Vitals, bundle, images, rendering, request waterfalls, optional Lighthouse run |
+| `frontend.md` | Core Web Vitals, bundle, images, rendering, request waterfalls, bfcache, speculative loading, optional Lighthouse run |
 | `memory.md` | leaks, unbounded growth, large payloads in memory |
 | `frameworks.md` | optional stack notes (Next.js, React, ORMs, runtimes) |
 

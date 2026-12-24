@@ -24,11 +24,34 @@ Limits to state in the report:
 - Render-blocking CSS or synchronous scripts in the head; web fonts that block text; fonts not preloaded.
 - Fix: size and compress the hero asset, give it high priority, preload critical fonts, server-render or statically generate the first view, defer non-critical scripts.
 
+**Split LCP into four subparts and fix the largest first** (web.dev guideline shares of total LCP; they are guidelines, so measure rather than convert them to millisecond budgets):
+
+| Subpart | Share | Look for |
+|---------|-------|----------|
+| TTFB | ~40% | Redirect chains, CDN misses (unique analytics URL params defeat the cache), slow backend or hosting, no HTML streaming. Good TTFB is ≤ 0.8 s, poor > 1.8 s; it is not a Core Web Vital. Fix: fewer redirects, edge caching, HSTS, 103 Early Hints when backend work is slow. Find backend time with a `Server-Timing` header. |
+| Resource load delay | < 10% | LCP image not in the initial HTML: set from JS, `data-src` lazy loading, CSS background without a preload. It should start loading with the first resource on the page. |
+| Resource load duration | ~40% | Oversized or legacy-format image, no CDN, bandwidth contention from too many high-priority resources. web.dev notes this is rarely the main bottleneck. |
+| Element render delay | < 10% | Render-blocking CSS or sync scripts, client-side rendering, long tasks on the main thread. |
+
+- `fetchpriority="high"` on the likely LCP `<img>`, on one or two images at most (more makes it meaningless). `fetchpriority="low"` for off-screen carousel slides.
+- Never `loading="lazy"` on the LCP image: it waits for layout and always adds load delay.
+- An LCP element with no resource (text in a system font) has zero load delay and duration; look at TTFB and render delay only.
+
 ## INP: responsiveness
 
 - Long tasks (> 50 ms) on the main thread: heavy handlers, large synchronous state updates, big hydration cost.
 - Handlers that do expensive work on every `scroll`, `resize` or `input` event.
 - Fix: split work into chunks or defer it, debounce or throttle high-frequency handlers, move computation to a Web Worker, reduce the amount of hydrated JavaScript.
+
+**Split an interaction into its three phases** and fix the largest:
+- **Input delay:** main thread busy when the user acts (startup script evaluation, timers, fetch handlers, another interaction). Fix: less script at load.
+- **Processing:** event callbacks. Do as little as possible in them, update the UI first, then yield and defer the rest. Avoid layout thrashing (writing styles then reading layout in one task).
+- **Presentation delay:** large DOM, expensive rendering after the update, big client-rendered HTML chunks. Fix: smaller DOM, `content-visibility` for off-screen sections.
+- Iframes have their own main thread but count toward the page's INP.
+
+**Yielding:** prefer `scheduler.yield()` (its continuation runs before other queued tasks) with a fallback to `setTimeout`; support is Chrome/Edge 129+ and Firefox 142+, not Safari, so check `globalThis.scheduler?.yield` before use. In loops, yield about every 50 ms and `await` it (`forEach` doesn't wait). Don't recommend `isInputPending()`; web.dev now advises yielding regardless.
+
+**Attribution:** the Long Animation Frames API (`long-animation-frame` entries, Chrome 123+ only; Firefox and Safari unsupported) names the script, `invoker`, source URL and function, plus `blockingDuration` and forced style and layout time. It reports the entry point, not the slow function the handler calls, and gives no attribution for cross-origin iframes or workers. The `web-vitals` library (v4+) attaches matching entries to INP reports, so suggest it for field attribution. Check `PerformanceObserver.supportedEntryTypes` before relying on it.
 
 ## CLS: stability
 
@@ -62,6 +85,24 @@ Look for: full-resolution images shown small; no responsive `srcset`/`sizes`; le
 Look for: a child component that fetches only after its parent's fetch resolves; chained requests where the second URL could be known earlier; many small sequential requests to the same API.
 
 Fix: fetch in parallel at a higher level, preload, combine endpoints. Over-large API responses: `data-access.md`.
+
+## Back/forward cache (bfcache)
+
+Back and forward navigations restore a frozen page from memory when eligible (Chrome 96+, Firefox, Safari), which is near-instant. Look for blockers:
+- `unload` listeners (use `pagehide`; Firefox treats any as ineligible).
+- `Cache-Control: no-store` on the HTML itself (`no-cache` or `max-age=0` don't block). Check whether the page really holds sensitive data.
+- Open IndexedDB connections, in-flight `fetch` or XHR, open WebSockets or WebRTC (some browsers don't block on WebSockets). Close in `pagehide`, reopen in `pageshow`.
+- Non-null `window.opener` (use `rel="noopener"`), and blocking APIs inside iframes.
+- Single-page-app route changes don't use it; only browser-managed navigations do.
+
+Verify: DevTools Application → Back/forward cache → Run Test (lists reasons), the Lighthouse bfcache audit, or the NotRestoredReasons API in the field. Restores skew analytics: count them with `pageshow` and `event.persisted`, and tag load-time metrics by navigation type.
+
+## Speculative loading
+
+Speculation Rules (`<script type="speculationrules">`, Chrome and Edge) prefetch or prerender likely next pages so navigation is near-instant. It is a progressive-enhancement hint: browsers may ignore it.
+- Only for pages with a high chance of being visited next; prerendering costs memory, bandwidth, CPU and origin load. Choose how eagerly it fires deliberately (see the Chrome docs).
+- Prerendered pages run JS before the user arrives: analytics, side effects and URL-dependent code should wait for activation. Avoid for logged-in pages with side effects on load.
+- Absence is a Suspected opportunity, not a defect; recommend it for predictable journeys (list → detail, checkout steps), not site-wide.
 
 ## Network
 
