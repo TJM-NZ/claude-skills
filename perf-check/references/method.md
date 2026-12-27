@@ -39,7 +39,7 @@ Code reading can't replace these. Name the one that fits in each finding's "Veri
 | CPU | Node `--cpu-prof` or clinic, Python `cProfile` or py-spy, Go `pprof`, flame graphs |
 | Memory | Heap snapshots (diff two), `tracemalloc`, Go heap profile, RSS over time under load |
 | Frontend (lab) | Lighthouse (how to run: `frontend.md`), browser Performance panel |
-| Frontend (field) | Real-user monitoring or CrUX. Lab data diagnoses; field data is the truth. |
+| Frontend (field) | Real-user monitoring or CrUX (setup and reading: `frontend.md`). Lab data diagnoses; field data is the truth. |
 | Bundle | Bundle analyzer or source-map explorer for your build tool |
 | Load | k6, wrk, Locust, or a repeatable script against a realistic data set |
 

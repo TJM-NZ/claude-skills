@@ -17,6 +17,25 @@ Limits to state in the report:
 - Pages behind login or needing interaction need a user flow or a saved session; otherwise the run measures the login screen.
 - Report the numbers as Measured (lab). The code behind them stays Evidenced until the fix is verified with the same run.
 
+## Field data (real users)
+
+Lab runs diagnose; field data decides whether there is a problem. Ask for it before auditing, and recommend it when the project has none.
+
+- **CrUX** (no code needed, sites with enough traffic): PageSpeed Insights, Search Console, or the CrUX API (`POST https://chromeuxreport.googleapis.com/v1/records:queryRecord`, free Google Cloud API key, 150 queries/min). Query by `origin` (all pages aggregated) or `url`, and by `formFactor` (`PHONE`, `DESKTOP`, `TABLET`). It is a 28-day rolling window, about two days behind, so a fix takes weeks to show fully. Low-traffic pages may have no record.
+- **Own RUM** with the `web-vitals` library (`onLCP`, `onINP`, `onCLS`, `onTTFB`): load it deferred, send with `navigator.sendBeacon` when `visibilitychange` goes `hidden`, not on `unload`. Use the `web-vitals/attribution` build (~1.5 KB larger) to get the culprit element, the LCP and INP subpart timings and the INP script. Send `navigationType` and a deploy version with every beacon. Don't use `reportAllChanges` in production.
+- **Reading it:** report p75 (look at p90 or p95 for slow-device users), never averages. Split by device class first. INP is missing for sessions with no interaction, and CLS, FCP and LCP are missing for pages loaded in a background tab, so counts differ per metric.
+- A field metric that fails at p75 is Measured. A lab-only failure is a lead: check it matches what real users hit.
+
+## Regression guards
+
+A one-off fix decays without a guard. Recommend one when the audit finds frontend fixes worth keeping.
+
+- **Lighthouse CI** (`@lhci/cli`; `lhci autorun` runs collect, assert and upload): `lighthouserc.*` with `ci.collect` (`url`, or `startServerCommand` against a production build, `numberOfRuns` default 3), `ci.assert` keyed by Lighthouse audit id, `error` fails the build and `warn` doesn't. Metric audits are `largest-contentful-paint`, `cumulative-layout-shift`, `total-blocking-time`, `total-byte-weight` (confirm ids against the installed version); resource budgets use `resource-summary:<type>:size|count`. `upload.target: temporary-public-storage` makes reports public, so use `filesystem` for private projects.
+- **Budget values come from the project:** set them from the current measured baseline plus the target in the problem statement, as `warn` first and `error` once stable. Don't copy generic numbers, and keep separate budgets for different page types.
+- **Budget both kinds:** quantity (script, image and third-party bytes and counts, easy to enforce, but they say little about experience) and user-centric (LCP, CLS, TBT). Lab TBT stands in for INP; a CI run can't enforce INP, so keep INP on the field dashboard.
+- Variance: use the repeat runs, keep thresholds with headroom, and never gate on a single run.
+- Bundle size: a bundler's size limit or a tool like `bundlesize` catches script growth without a browser.
+
 ## LCP: loading
 
 - Largest element (hero image, headline, video poster) is late: oversized image, no priority hint, lazy-loaded above the fold, client-rendered after a data fetch.
