@@ -15,6 +15,8 @@ Defensive security review of a codebase you own or are authorised to assess. It 
 | `infra.md` | Containers, network exposure, cloud config, CI/CD pipelines, host hardening |
 | `business-logic.md` | Races, tampering, workflow bypass, replay, abuse limits |
 | `ai-apps.md` | Prompt injection, lethal trifecta, excessive agency, MCP security, agent memory and inter-agent trust, coding agents and AI in CI, model supply chain |
+| `threat-model.md` | Four-question threat model: data-flow and trust boundaries, STRIDE walk, ranked threats mapped to controls |
+| `process.md` | Secure-development process: branch protection, review, CI gates, release integrity, vulnerability handling, incident readiness |
 | `testing.md` | Authorisation gate, safe verification tests, test plan by area, AI red-team plan, when to commission a pen test |
 
 Dependencies are handled by `dep-audit`.

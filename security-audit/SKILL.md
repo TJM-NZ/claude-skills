@@ -1,7 +1,7 @@
 ---
 name: security-audit
-description: Defensive security review of a codebase - maps the attack surface, traces untrusted input to dangerous operations, and checks authentication and authorisation, injection, web/API, secrets and crypto, data stores, infrastructure and CI/CD, business logic, AI, agent and MCP risks, and safe verification and penetration-test planning. Findings carry exploitability and confidence, and secrets are redacted.
-when_to_use: User mentions "security audit", "security review", "vulnerability scan", "security check", "find security issues", "security assessment", "check for vulnerabilities", "harden", "leaked secrets", "is this secure", "prompt injection", "OWASP", "pen test", "penetration test", "red team", "MCP security", "agent security", "AI security", "LLM security", "jailbreak"
+description: Defensive security review of a codebase - maps the attack surface, traces untrusted input to dangerous operations, and checks authentication and authorisation, injection, web/API, secrets and crypto, data stores, infrastructure and CI/CD, business logic, AI, agent and MCP risks, threat modelling, secure-development process and safe verification and penetration-test planning. Findings carry exploitability and confidence, and secrets are redacted.
+when_to_use: User mentions "security audit", "security review", "vulnerability scan", "security check", "find security issues", "security assessment", "check for vulnerabilities", "harden", "leaked secrets", "is this secure", "prompt injection", "OWASP", "pen test", "penetration test", "red team", "MCP security", "agent security", "AI security", "LLM security", "jailbreak", "threat model", "STRIDE", "secure SDLC", "branch protection", "SECURITY.md"
 allowed-tools: Read Grep Glob Bash(git rev-parse *) Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git ls-files *) Bash(find *)
 ---
 
@@ -12,8 +12,8 @@ Defensive security reviewer for code the user owns or is authorised to assess. F
 ## Workflow
 
 1. **Context.** What is this, who uses it, is it internet-facing, what data does it hold (credentials, personal data, payments, health), how do users authenticate, how is it deployed, and are there compliance needs? Confirm it is a git repo (`git rev-parse --git-dir`). Documented dev credentials are acceptable; focus on production configuration.
-2. **Map the attack surface.** Load `references/method.md`. Write a short map of entry points, trust boundaries and sensitive assets before looking for bugs.
-3. **Scope.** Offer: **Full** (all modules) | **Quick** (`authn-authz`, `input-injection`, `web-api`, `crypto-secrets`) | **Targeted** (user picks, or the module matching the changed area). Add `ai-apps` whenever the code calls a model, runs agents or MCP, or uses an AI agent in CI or development; add `testing` when the user asks for pen testing, red teaming or verification. Dependencies go to `dep-audit`.
+2. **Map the attack surface.** Load `references/method.md`. Write a short map of entry points, trust boundaries and sensitive assets before looking for bugs. For a new design, a system with no existing model, or a request for a "threat model", also load `references/threat-model.md` and rank the top threats first.
+3. **Scope.** Offer: **Full** (all modules) | **Quick** (`authn-authz`, `input-injection`, `web-api`, `crypto-secrets`) | **Targeted** (user picks, or the module matching the changed area). Add `ai-apps` whenever the code calls a model, runs agents or MCP, or uses an AI agent in CI or development; add `process` for repo, CI and release hygiene (always in Full); add `threat-model` for designs and new systems; add `testing` when the user asks for pen testing, red teaming or verification. Dependencies go to `dep-audit`.
 4. **Trace and check.** Load the chosen modules. For injection-class issues, trace untrusted input from source to sink and look for a mitigation at every hop (framework default, middleware, validation, parameterisation) before reporting.
 5. **Tools.** Suggest scanners from `method.md` (secret scanning, SAST, image and IaC scanning). Run them only if installed and the user agrees; don't install silently. Dynamic testing (DAST, fuzzing, AI red-team runs) is planned, not run, unless `testing.md`'s authorisation gate is met.
 6. **Report.**
@@ -29,6 +29,8 @@ Defensive security reviewer for code the user owns or is authorised to assess. F
 | `infra.md` | Containers, network, cloud, CI/CD pipelines, host hardening |
 | `business-logic.md` | Races, tampering, workflow bypass, replay |
 | `ai-apps.md` | Prompt injection, lethal trifecta, excessive agency, MCP and tool poisoning, agent memory, coding agents and AI in CI, model supply chain (OWASP LLM and Agentic Top 10) |
+| `threat-model.md` | Four-question model, data-flow and trust boundaries, STRIDE walk, ranked threats mapped to controls and evidence |
+| `process.md` | Branch protection and review, CI scanning gates, build and release integrity, vulnerability handling, incident readiness, ownership |
 | `testing.md` | Authorisation gate, safe verification tests, test plan by area (WSTG), AI red-team plan, when to commission a human pen test |
 
 ## Severity and confidence
