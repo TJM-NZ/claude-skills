@@ -14,7 +14,8 @@ Defensive security review of a codebase you own or are authorised to assess. It 
 | `data-stores.md` | Database privileges, row-level security, exposure, default credentials, backups |
 | `infra.md` | Containers, network exposure, cloud config, CI/CD pipelines, host hardening |
 | `business-logic.md` | Races, tampering, workflow bypass, replay, abuse limits |
-| `ai-apps.md` | Prompt injection, excessive agency, output handling, retrieval authorisation, data leakage |
+| `ai-apps.md` | Prompt injection, lethal trifecta, excessive agency, MCP security, agent memory and inter-agent trust, coding agents and AI in CI, model supply chain |
+| `testing.md` | Authorisation gate, safe verification tests, test plan by area, AI red-team plan, when to commission a pen test |
 
 Dependencies are handled by `dep-audit`.
 
@@ -29,7 +30,7 @@ Dependencies are handled by `dep-audit`.
 ## Principles
 
 - **Secrets are redacted** in reports. A secret found in history is treated as compromised: rotate first.
-- **Standards are cited with their edition.** CWE IDs plus OWASP Top 10 (the 2025 edition reordered the 2021 list; verify at owasp.org/Top10).
+- **Standards are cited with their edition.** CWE IDs plus OWASP Top 10:2025, API Top 10:2023, LLM and Agentic Top 10 as relevant.
 - Attack scenarios are described in prose; verification is suggested only for test environments.
 - Possible-confidence items go under "Needs verification", not in the main findings.
 

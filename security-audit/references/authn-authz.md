@@ -4,7 +4,7 @@ Authorisation failures (broken access control) are the most common serious web v
 
 ## Authorisation
 
-**Missing authentication.** Routes or handlers reachable without a session or token that should require one. Compare the route table to the auth middleware coverage. Severity: Critical for data or admin actions.
+**Missing authentication.** Routes or handlers reachable without a session or token that should require one. Compare the route table to the auth middleware coverage. Severity: Critical for data or admin actions. If protection lives only in framework middleware or a proxy, check alternative paths (data and prefetch routes, locale prefixes, encodings) and the framework version's advisories; handlers should authorise too.
 
 **Broken object-level authorisation (IDOR/BOLA).** A resource is fetched or changed by a client-supplied ID with no check that the caller may access it.
 - Look for: `findById(req.params.id)`, `WHERE id = ?` with no owner or tenant condition, sequential IDs.

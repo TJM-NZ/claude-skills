@@ -42,9 +42,17 @@ Use the Critical-to-Info scale in `SKILL.md`. State the reasoning in the finding
 
 ## 4. Standards mapping
 
-Cite a CWE ID for each finding. Map to the OWASP Top 10 as well: the **2025** edition reordered the 2021 list. Categories confirmed in the sources reviewed: A01 Broken Access Control (which now includes SSRF), A02 Security Misconfiguration, A03 Software Supply Chain Failures, A04 Cryptographic Failures, A10 Mishandling of Exceptional Conditions. **Verify the full current list at owasp.org/Top10** before citing other category numbers, and label which edition you cite.
+Cite a CWE ID for each finding, plus the matching OWASP entry with its edition.
 
-Other references: OWASP API Security Top 10 for API issues, OWASP Top 10 for LLM Applications for `ai-apps.md`, and OWASP ASVS as a requirements checklist.
+**OWASP Top 10:2025** (reordered from 2021; official list at owasp.org/Top10): A01 Broken Access Control (includes SSRF) | A02 Security Misconfiguration | A03 Software Supply Chain Failures | A04 Cryptographic Failures | A05 Injection | A06 Insecure Design | A07 Authentication Failures | A08 Software or Data Integrity Failures | A09 Security Logging and Alerting Failures | A10 Mishandling of Exceptional Conditions (fail-open, unhandled errors, logic errors).
+
+**OWASP API Security Top 10:2023:** API1 Broken Object Level Authorization | API2 Broken Authentication | API3 Broken Object Property Level Authorization | API4 Unrestricted Resource Consumption | API5 Broken Function Level Authorization | API6 Unrestricted Access to Sensitive Business Flows | API7 Server Side Request Forgery | API8 Security Misconfiguration | API9 Improper Inventory Management | API10 Unsafe Consumption of APIs.
+
+AI systems: OWASP LLM Top 10 and Agentic Top 10, MITRE ATLAS (`ai-apps.md`). Requirements checklist: OWASP ASVS. Test cases: OWASP WSTG (`testing.md`). A newer edition than the one above may exist; check the official page and say which edition you cite.
+
+## 4a. Prioritising known-vulnerable components and framework bugs
+
+When a finding rests on a CVE in the framework or a library, rank by exploitation signals, not CVSS alone: listed in CISA KEV or has public exploit code, a high EPSS score, whether the vulnerable feature is used, and whether the app is internet-facing. Dependency detail belongs to `dep-audit`. For auth bypasses in a framework layer (middleware, proxy, router), check the deployed version against the vendor advisory and whether the handler or data layer authorises independently, so one bypass is not a total bypass.
 
 ## 5. Tooling (suggest; run only with consent)
 
@@ -54,7 +62,8 @@ Other references: OWASP API Security Top 10 for API issues, OWASP Top 10 for LLM
 | SAST | semgrep, plus language-specific scanners (bandit, gosec, brakeman) |
 | Images, IaC, filesystem | trivy, checkov |
 | Dependencies | `dep-audit` |
-| DAST | ZAP or similar, **only against a test environment you own** |
+| DAST, API fuzzing | ZAP, Nuclei, Schemathesis, **only against a test environment you own** (`testing.md`) |
+| AI and agents | garak, PyRIT, promptfoo, mcp-scan (`ai-apps.md`, `testing.md`) |
 
 Tool output is leads, not findings. Confirm each by reading the code.
 

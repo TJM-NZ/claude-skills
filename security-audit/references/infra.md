@@ -41,6 +41,7 @@ Pipelines run with powerful secrets and are a common supply-chain target.
   - Third-party actions pinned by full commit SHA, not tags.
   - Least-privilege `permissions:` per workflow; `GITHUB_TOKEN` read-only by default.
   - Secrets not exposed to forked pull requests.
+- AI agent steps in workflows that read issue, PR or comment text (`ai-apps.md`): untrusted prompt input with pipeline secrets.
 - Long-lived cloud keys stored as secrets when OIDC federation is available.
 - Self-hosted runners on public repositories.
 - Build caches and artifacts treated as untrusted inputs; release signing keys protected.
