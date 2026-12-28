@@ -13,6 +13,8 @@ Defensive security review of a codebase you own or are authorised to assess. It 
 | `crypto-secrets.md` | Algorithms, keys, TLS, randomness, hardcoded and committed secrets, personal data |
 | `data-stores.md` | Database privileges, row-level security, exposure, default credentials, backups |
 | `infra.md` | Containers, network exposure, cloud config, CI/CD pipelines, host hardening |
+| `client-side.md` | DOM XSS, postMessage, framing, browser storage, third-party scripts, service workers |
+| `edge-dns-email.md` | Proxy and CDN trust, request smuggling, cache poisoning and deception, subdomain takeover, DNS, SPF, DKIM, DMARC |
 | `business-logic.md` | Races, tampering, workflow bypass, replay, abuse limits |
 | `ai-apps.md` | Prompt injection, lethal trifecta, excessive agency, MCP security, agent memory and inter-agent trust, coding agents and AI in CI, model supply chain |
 | `threat-model.md` | Four-question threat model: data-flow and trust boundaries, STRIDE walk, ranked threats mapped to controls |

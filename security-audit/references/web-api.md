@@ -27,7 +27,7 @@ Applies to cookie-authenticated state-changing requests.
 
 Set them at one layer (framework middleware, reverse proxy) and check the live response where possible. Missing headers are usually Low to Medium; a missing CSP raises the impact of any XSS.
 
-## Cookies
+## Cookies (see also `client-side.md`, `edge-dns-email.md`)
 
 Session and auth cookies: `HttpOnly`, `Secure`, `SameSite`, appropriate `Path`/`Domain` (avoid broad parent-domain scope), `__Host-` prefix where suitable, bounded lifetime.
 
