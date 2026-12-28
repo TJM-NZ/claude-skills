@@ -28,12 +28,7 @@ Frameworks: NIST SSDF (SP 800-218; v1.1 final, a 1.2 draft exists, check NIST fo
 
 ## Build and release integrity
 
-- Builds run in CI from a clean checkout, not from a developer machine; the artifact deployed is the artifact built and tested.
-- Dependencies pinned and installed from a lockfile; base images pinned by digest; build scripts and install hooks reviewed.
-- Release artifacts signed or given provenance attestations (Sigstore/cosign, SLSA provenance) where consumers verify them; an SBOM is generated if customers or regulation ask.
-- Publishing credentials: short-lived OIDC or trusted publishing instead of long-lived registry tokens; 2FA on registry accounts; maintainers listed and current.
-- Deployment: separate credentials per environment, manual or approved promotion to production, rollback tested.
-- Registry and domain ownership: package names, container repos and domains the project depends on are held by the project, so they can't be squatted.
+Detail in `build-release.md` (publishing credentials, trusted publishing, signing and provenance, deploy verification, pipeline compromise patterns). Here, record only whether the project builds in CI from a clean checkout, deploys the artifact it tested, and holds the names and domains it publishes under.
 
 ## Vulnerability handling
 
