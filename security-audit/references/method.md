@@ -40,6 +40,22 @@ For each candidate, check every hop for a mitigation: middleware, validation sch
 
 Use the Critical-to-Info scale in `SKILL.md`. State the reasoning in the finding's attack scenario.
 
+## 3a. Chained findings
+
+Rate each finding alone first, then look for chains: findings an attacker can combine so the result is worse than any part. Scanners and per-finding ratings miss these.
+
+| Chain | Example | Typical result |
+|-------|---------|----------------|
+| Information leak, then access | Verbose error or enumeration reveals IDs, emails or internal hosts, then an IDOR or reset flow uses them | Account or data takeover |
+| Low-impact injection, then privilege | Stored XSS or open redirect, then a missing CSRF or session-scoped token, then an admin action | Admin takeover |
+| SSRF, then credentials | Server-side fetch reaches the cloud metadata service, then the role's credentials reach storage or secrets | Cloud account compromise |
+| Weak boundary, then lateral move | Mis-set CORS or parent-domain cookie, then a subdomain or third-party script, then the main origin | Session theft |
+| Prompt injection, then agency | Untrusted content in a model's context, then a tool with write or send rights (`ai-apps.md`) | Data exfiltration or destructive action |
+| CI foothold, then release | Untrusted PR code or action in CI, then a secret or OIDC token, then a publish (`build-release.md`) | Supply-chain compromise |
+| Mass assignment, then role | Writable `role` or `tenantId` field, then admin route | Privilege escalation |
+
+For each chain: list the finding IDs, the order, what the attacker needs at the start, and the end state. **Rate the chain by its end state** and record it as its own finding; keep the links' individual ratings so each can be fixed. Fixing the cheapest link often ends the chain, so say which one to fix first. Report only chains where every link is Confirmed or Likely; a chain through a Possible link goes under "Needs verification".
+
 ## 4. Standards mapping
 
 Cite a CWE ID for each finding, plus the matching OWASP entry with its edition.

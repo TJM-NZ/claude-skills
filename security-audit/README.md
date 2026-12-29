@@ -15,6 +15,7 @@ Defensive security review of a codebase you own or are authorised to assess. It 
 | `infra.md` | Containers, network exposure, cloud config, CI/CD pipelines, host hardening |
 | `client-side.md` | DOM XSS, postMessage, framing, browser storage, third-party scripts, service workers |
 | `edge-dns-email.md` | Proxy and CDN trust, request smuggling, cache poisoning and deception, subdomain takeover, DNS, SPF, DKIM, DMARC |
+| `stacks.md` | Framework escape hatches and production config for Next.js, Node, Python, Rails, PHP/Laravel, Spring, .NET, Go, Supabase/Firebase, serverless |
 | `business-logic.md` | Races, tampering, workflow bypass, replay, abuse limits |
 | `ai-apps.md` | Prompt injection, lethal trifecta, excessive agency, MCP security, agent memory and inter-agent trust, coding agents and AI in CI, model supply chain |
 | `threat-model.md` | Four-question threat model: data-flow and trust boundaries, STRIDE walk, ranked threats mapped to controls |
@@ -30,7 +31,8 @@ Dependencies are handled by `dep-audit`.
 2. **Attack-surface map:** entry points, trust boundaries, assets, and a route table of authentication and authorisation per route.
 3. **Scope:** Full, Quick (auth, injection, web/API, crypto and secrets) or Targeted.
 4. **Trace:** untrusted source to dangerous sink, checking every hop for a real mitigation before reporting.
-5. **Report:** severity from impact, likelihood and exposure; confidence of Confirmed, Likely or Possible.
+5. **Chain:** combine findings into attack chains rated by end state.
+6. **Report:** severity from impact, likelihood and exposure; confidence of Confirmed, Likely or Possible.
 
 ## Principles
 
