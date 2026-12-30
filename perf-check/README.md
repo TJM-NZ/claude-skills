@@ -12,7 +12,8 @@ Website and web app performance audit. Starts from a problem statement (what is 
 | `caching.md` | Memoisation, HTTP and CDN caching, invalidation, stampedes |
 | `web-delivery.md` | Fonts, third-party scripts and embeds, resource hints, render-blocking CSS, DOM size, animation, static-asset caching, compression and redirects, rendering strategy and hydration, media (`WD-01`..`WD-17`) |
 | `ai-code.md` | Loose generated code: effect-driven fetching and waterfalls, whole-library imports, duplicate libraries, blanket client components, derived-state effects, memoisation by reflex, unbounded lists, missing cleanup, leftovers (`AI-01`..`AI-22`) |
-| `frontend.md` | Core Web Vitals (LCP, INP, CLS), bundle, images, rendering, waterfalls, bfcache, speculative loading, field data, CI budgets, optional Lighthouse run and INP probe (`scripts/inp-probe.mjs`, Playwright or Puppeteer) |
+| `frontend.md` | Core Web Vitals (LCP, INP, CLS), bundle, images, rendering, waterfalls, bfcache, speculative loading |
+| `measurement.md` | Optional Lighthouse run and INP probe (`scripts/inp-probe.mjs`, Playwright or Puppeteer), field data (CrUX, RUM), CI budgets |
 | `memory.md` | Leaks, unbounded growth, large payloads in memory |
 | `frameworks.md` | Optional notes: Next.js, serverless, React, ORMs, runtimes |
 | `method.md` | Problem statement, targets, measurement recipes, verifying fixes |
