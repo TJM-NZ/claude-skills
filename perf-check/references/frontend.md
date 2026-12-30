@@ -13,9 +13,20 @@ Run only when the user gives a URL, or a local server is already running and the
 
 Limits to state in the report:
 - Lab data, one device profile, no real users: it diagnoses, field data (CrUX, RUM) confirms.
-- INP is not measured in a default navigation run; TBT is only a proxy. Say so rather than reporting INP.
+- INP is not measured in a default navigation run; TBT is only a proxy. Say so rather than reporting INP, or measure it with the interaction probe below.
 - Pages behind login or needing interaction need a user flow or a saved session; otherwise the run measures the login screen.
 - Report the numbers as Measured (lab). The code behind them stays Evidenced until the fix is verified with the same run.
+
+## Interaction probe: lab INP (optional)
+
+Lighthouse navigation runs don't interact, so use this when the problem is "clicking X feels slow", the surface is an app, or a fix to an interaction needs a before/after. Same rules as the Lighthouse run: only a URL the user gave or a server they say is running, production build, nothing written in the repo.
+
+1. **Needs** the project's own `playwright` or `puppeteer` (the script uses whichever resolves from the working directory) and Chromium. If neither is installed, say so and stop; don't install one without asking.
+2. **Pick the interactions with the user:** the actions the problem statement names (open a menu, add to cart, type in search, switch a tab), as CSS selectors read from the code. Include the state that makes it slow (a full list, a large form), not an empty page. A page behind login needs a saved session or steps that sign in; otherwise it probes the login screen.
+3. **Run from the project directory:** `node <skill>/scripts/inp-probe.mjs <url> [--cpu 4] [--runs 3] click:<css> type:<css>::<text> press:<key> ...`. Input is real (CDP-dispatched), so it counts toward INP. `--cpu` throttles the CPU (default 4×, roughly a mid-range phone; `--cpu 1` for desktop-class hardware). Run 3+ times; the script reports the median.
+4. **Read the JSON:** `medianInpMs` against the 200 ms target; per run, the worst interaction split into `inputDelay`, `processing`, `presentation` (the three phases under INP below), and `loaf`, the long animation frames with the script, invoker and source position that blocked the thread. The worst entry is often `pointerdown` or `pointerup`, whose presentation phase absorbs a slow `click` handler, so take the culprit from `loaf`, not from the phase split alone. Map it to the code with the sourcemap or the invoker name.
+
+Limits to state: Chromium only (Event Timing and long animation frames aren't in the other engines); a scripted sequence is not what real users do, so it's a diagnosis and a before/after check, never the site's INP; throttling is an estimate of a slow device; the script reports INP as the worst interaction (the 98th percentile only once 50 exist, which a probe rarely reaches). Report as Measured (lab, throttling and runs noted); the cause in code stays Evidenced until the same probe shows the fix.
 
 ## Field data (real users)
 
@@ -32,7 +43,7 @@ A one-off fix decays without a guard. Recommend one when the audit finds fronten
 
 - **Lighthouse CI** (`@lhci/cli`; `lhci autorun` runs collect, assert and upload): `lighthouserc.*` with `ci.collect` (`url`, or `startServerCommand` against a production build, `numberOfRuns` default 3), `ci.assert` keyed by Lighthouse audit id, `error` fails the build and `warn` doesn't. Metric audits are `largest-contentful-paint`, `cumulative-layout-shift`, `total-blocking-time`, `total-byte-weight` (confirm ids against the installed version); resource budgets use `resource-summary:<type>:size|count`. `upload.target: temporary-public-storage` makes reports public, so use `filesystem` for private projects.
 - **Budget values come from the project:** set them from the current measured baseline plus the target in the problem statement, as `warn` first and `error` once stable. Don't copy generic numbers, and keep separate budgets for different page types.
-- **Budget both kinds:** quantity (script, image and third-party bytes and counts, easy to enforce, but they say little about experience) and user-centric (LCP, CLS, TBT). Lab TBT stands in for INP; a CI run can't enforce INP, so keep INP on the field dashboard.
+- **Budget both kinds:** quantity (script, image and third-party bytes and counts, easy to enforce, but they say little about experience) and user-centric (LCP, CLS, TBT). Lab TBT stands in for INP in a Lighthouse run; the interaction probe can warn on a named interaction, but it is noisy on shared CI, so keep INP on the field dashboard.
 - Variance: use the repeat runs, keep thresholds with headroom, and never gate on a single run.
 - Bundle size: a bundler's size limit or a tool like `bundlesize` catches script growth without a browser.
 
@@ -86,10 +97,18 @@ A one-off fix decays without a guard. Recommend one when the audit finds fronten
 - Third-party scripts loaded eagerly (analytics, chat, tag managers).
 - Fix: targeted imports, route and component-level lazy loading, defer third-party scripts, remove unused dependencies (`dep-audit`).
 - Verify with a bundle analyzer; report sizes only when measured.
+- Per-pattern checks with signals and fixes: `ai-code.md` AI-07 to AI-11 and `web-delivery.md` WD-04.
 
 ## Images and media
 
-Look for: full-resolution images shown small; no responsive `srcset`/`sizes`; legacy formats where modern ones are supported; below-the-fold images not lazy-loaded; large GIFs instead of video.
+Look for:
+- **Oversized:** full-resolution files shown small. Check intrinsic size against the largest rendered size (at the device pixel ratio the audience uses), not the file name.
+- **No responsive candidates:** missing `srcset` with width descriptors and an accurate `sizes` (an inaccurate `sizes` makes the browser pick the wrong candidate; the default assumes full viewport width). Prefer the framework's image component or an image CDN when the project has one.
+- **Format:** legacy JPEG or PNG for photos where AVIF or WebP is supported (`<picture>` with a fallback `<img>`); PNG for photographs; SVG for icons and logos, not raster.
+- **Loading:** below-the-fold images without `loading="lazy"` (plus `decoding="async"`); the LCP image with `loading="lazy"` or without `fetchpriority="high"` (see LCP); LCP image injected from JS or CSS `background-image`, which the preload scanner can't see.
+- **Dimensions:** missing `width` and `height` (or `aspect-ratio`), the commonest CLS cause.
+- **Animated GIF** instead of muted video (`web-delivery.md` WD-17).
+- Compression quality set by eye or default; strip metadata. Measure savings with the actual output, not an estimate.
 
 ## Rendering work
 
@@ -123,6 +142,6 @@ Speculation Rules (`<script type="speculationrules">`, Chrome and Edge) prefetch
 - Prerendered pages run JS before the user arrives: analytics, side effects and URL-dependent code should wait for activation. Avoid for logged-in pages with side effects on load.
 - Absence is a Suspected opportunity, not a defect; recommend it for predictable journeys (list → detail, checkout steps), not site-wide.
 
-## Network
+## Network, fonts, third parties, CSS, caching, hydration
 
-Compression (gzip or brotli) enabled for text responses; HTTP/2 or 3; `preconnect` to critical third-party origins; response payloads trimmed to what the UI uses.
+Checks `WD-01` to `WD-17` in `web-delivery.md`. Generated-code patterns (effect-driven fetching, whole-library imports, over-broad client boundaries): `ai-code.md`.
